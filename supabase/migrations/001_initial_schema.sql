@@ -60,3 +60,15 @@ CREATE TABLE IF NOT EXISTS public.vault_items (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ============================================================================
+-- Row Level Security (RLS)
+-- Enable RLS on all tables to block direct browser/anon access.
+-- Server-side routes access data exclusively via the service role key.
+-- ============================================================================
+ALTER TABLE public.personal_info ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.professional_info ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.game_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.social_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.vault_items ENABLE ROW LEVEL SECURITY;
+
