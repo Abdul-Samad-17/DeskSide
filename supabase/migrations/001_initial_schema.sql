@@ -72,3 +72,35 @@ ALTER TABLE public.game_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.social_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.vault_items ENABLE ROW LEVEL SECURITY;
 
+-- ============================================================================
+-- Automated updated_at Triggers
+-- ============================================================================
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER update_personal_info_updated_at
+    BEFORE UPDATE ON public.personal_info
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_professional_info_updated_at
+    BEFORE UPDATE ON public.professional_info
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_game_accounts_updated_at
+    BEFORE UPDATE ON public.game_accounts
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_social_links_updated_at
+    BEFORE UPDATE ON public.social_links
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_vault_items_updated_at
+    BEFORE UPDATE ON public.vault_items
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
