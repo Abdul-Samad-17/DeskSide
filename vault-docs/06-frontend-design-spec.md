@@ -1,0 +1,128 @@
+# 06 — Frontend Design Spec (The Study Desk)
+
+## 1. Overall visual direction
+
+Warm, illustrated, "cozy study desk at golden hour" feeling — not a flat
+corporate dashboard. Think: a hand-drawn/vector illustration style, soft
+shadows, warm wood tones, muted pastel accents. The user should feel like
+they're walking up to their own desk, not logging into a SaaS product.
+
+**Reference mockup:** see the `study_desk_vault_concept` visual already
+generated earlier in this conversation — laptop (center), corkboard (top
+left, social), game shelf (top right, gaming), personal drawer (bottom left),
+safe (bottom right, vault). Treat that layout as the base to refine, not to
+throw out.
+
+## 2. Color palette (design tokens)
+
+| Token | Hex | Use |
+|---|---|---|
+| `--wall-bg` | `#EFE6D8` → `#E4D8C6` (gradient) | Background wall |
+| `--desk-wood` | `#B99A6A` | Desk surface |
+| `--desk-wood-dark` | `#8A7754` | Desk trim / shadows |
+| `--drawer-wood` | `#A9895C` | Drawer fronts |
+| `--laptop-body` | `#3C3434` | Laptop shell |
+| `--laptop-accent` | `#7F77DD` | Laptop screen bezel |
+| `--laptop-screen` | `#26215C` | Laptop screen background |
+| `--shelf-item` | `#F0997B` | Game console/controller accent |
+| `--safe-body` | `#5F5E5A` | Safe metal body |
+| `--safe-dial` | `#B4B2A9` | Safe dial/handle |
+| `--text-warm-dark` | `#5A4A30` | Primary text on light backgrounds |
+| `--text-warm-muted` | `#7A6A4A` | Secondary/caption text |
+| `--accent-success` | `#5DCAA5` | Success states (e.g. copied checkmark) |
+
+These are illustration colors and can be hardcoded in SVG/component styles
+rather than forced through a generic design-token system, since the desk
+scene is a bespoke illustration, not a component library.
+
+## 3. Typography
+
+| Use | Font | Size | Weight |
+|---|---|---|---|
+| Page titles / section headers ("Personal drawer", "Game shelf") | A warm serif or rounded sans (e.g. "Fraunces" or "Nunito") | 24–28px | 600 |
+| Body text / field labels | System sans-serif stack or "Inter" | 14–16px | 400–500 |
+| Field values (the actual copyable data) | Monospace (e.g. "JetBrains Mono") for anything ID-like (CNIC, character IDs); regular sans for names/URLs | 14–15px | 500 |
+| Captions / hints (e.g. "tap to copy") | Same sans as body | 12px | 400 |
+| Buttons | Same as body | 14–16px | 600 |
+
+Use a monospace font specifically for IDs/numbers (CNIC, PUBG character ID,
+phone numbers) — it makes long digit strings easier to read correctly and
+signals "this is data to copy," not prose.
+
+## 4. Layout & spacing
+
+- Base spacing unit: **4px**, scale in multiples of 4 (4, 8, 12, 16, 24, 32,
+  48, 64) — standard Tailwind spacing scale, no custom scale needed.
+- Desk scene container: max-width ~1100px on desktop, centered; scales down
+  to full-width single-column on mobile (drawers/laptop/shelf stack
+  vertically instead of being spatially arranged).
+- Each "drawer" section, when opened, shows a card/modal with:
+  - Section title
+  - List of fields, each as a row: `[label] [value] [copy icon button]`
+  - An "edit" affordance (pencil icon) to update values
+
+## 5. Responsive behavior
+
+- **Desktop (≥1024px):** Full spatial desk illustration, click on
+  laptop/drawer/shelf/corkboard/safe to open that section as an overlay.
+- **Tablet (768–1023px):** Simplified desk illustration, same interaction
+  model, slightly smaller illustration elements.
+- **Mobile (<768px):** The desk illustration becomes a simplified "shelf of
+  icons" — one big illustrated banner at the top (still on-theme) with the
+  same 5 sections presented as a vertical list of large tappable cards below
+  it, since a fully spatial scene is hard to interact with precisely on a
+  small touchscreen. Preserve the visual theme (wood textures, icons) even in
+  this simplified layout.
+
+## 6. Interaction & motion
+
+- Opening a drawer/section: **300ms ease-out** slide/scale-in of the detail
+  card.
+- Copy button: on click, briefly (800ms) swap the copy icon for a checkmark
+  (`--accent-success` color) and show a small "Copied!" toast.
+  the icon does not shift layout (no reflow) — swap in place.
+- Safe unlock (vault): a short "handle turn" animation (150–300ms rotate) on
+  the dial before revealing the password entry form.
+- Keep all animations under ~350ms — this is a personal utility app used
+  many times a day; delight should never come at the cost of speed.
+
+## 7. The memory-game gate screen (`/`)
+
+- Grid of 12 or 16 face-down cards, desk/office-themed pairs (e.g. book,
+  lamp, pencil, coffee mug, key, clock — thematically consistent with the
+  desk).
+- One card flips per tap; second card flip triggers match check.
+- On mismatch: brief pause (~800ms) showing both cards, then flip back down
+  — and per the agreed design, the two mismatched cards' underlying images
+  are randomly reassigned among all hidden cards before the next flip (see
+  `07-security-and-vault.md` for the exact mechanic and why this is
+  intentional).
+- On match: cards fade out / get "collected" with a small particle-ish
+  flourish, removed from the grid.
+- Page title area contains the **hidden bypass** — see
+  `07-security-and-vault.md` for exact spec; visually it's just a small
+  decorative dot or flourish character within the title styling, with zero
+  visual feedback on click.
+- No visible "you win" state is expected in normal use (this is intentionally
+  a near-unwinnable decoy for strangers) — but do still implement a genuine
+  win condition (all pairs cleared) that redirects to `/unlock`, for
+  completeness/fairness of the game itself and in case the random swap
+  happens to let someone win legitimately.
+
+## 8. Iconography
+
+Use a single consistent icon set throughout (e.g. `lucide-react`, already
+available in this build environment) rather than mixing icon styles. Icons
+should be line-style, warm-toned (not pure black), consistent stroke width.
+
+## 9. Accessibility baseline
+
+- All copy buttons must have `aria-label`s (e.g. "Copy email address").
+- Color contrast for text on the wood/warm backgrounds must meet at least
+  WCAG AA (4.5:1 for body text) — check `--text-warm-dark` against
+  `--wall-bg`/`--desk-wood` combinations specifically once real colors are
+  finalized in code.
+- The memory game and safe-dial interactions should be operable via
+  keyboard (tab + enter/space), not just mouse/touch, even though this is a
+  personal single-user app — good practice and occasionally useful (e.g.
+  using a trackpad-only laptop).
