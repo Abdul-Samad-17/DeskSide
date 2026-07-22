@@ -51,7 +51,7 @@ project context — point it at this folder before you start building.
 Keep this updated as you go — add a line each time a phase in
 `09-build-roadmap-sequence.md` is completed.
 
-- [ ] Phase 0 — Repo scaffold + environment setup
+- [x] Phase 0 — Repo scaffold + environment setup
 - [ ] Phase 1 — Database schema live on Supabase
 - [ ] Phase 2 — Auth/password gate + vault gate working end-to-end
 - [ ] Phase 3 — Desk UI shell (static, no real data yet)
