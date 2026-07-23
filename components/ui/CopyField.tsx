@@ -38,13 +38,13 @@ export function CopyField({
   };
 
   return (
-    <div className="flex items-center justify-between p-3 rounded-lg bg-[#0F1A28]/60 border border-[#3A4656]/50 hover:border-[#3A4656] transition-colors group">
+    <div className="flex items-center justify-between p-3 rounded-xl bg-[#0F1A28]/70 border border-[#3A4656]/60 hover:border-[#3A4656] transition-colors group">
       <div className="flex-1 min-w-0 pr-3">
-        <span className="block text-xs font-medium text-[#B7B2A6] uppercase tracking-wider">
+        <span className="block text-[11px] sm:text-xs font-semibold text-[#B7B2A6] uppercase tracking-wider">
           {label}
         </span>
         <span
-          className={`block text-sm text-[#EDEAE2] truncate mt-0.5 ${
+          className={`block text-xs sm:text-sm text-[#EDEAE2] truncate mt-0.5 ${
             isMonospace ? "font-mono tracking-wide text-amber-200/90" : ""
           }`}
         >
@@ -57,7 +57,7 @@ export function CopyField({
         disabled={!value}
         aria-label={`Copy ${label}`}
         title={`Copy ${label}`}
-        className="relative flex items-center justify-center w-8 h-8 rounded-md bg-[#2B2B2E] hover:bg-[#3A4656] text-[#B7B2A6] hover:text-[#EDEAE2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#5DCAA5]/50 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+        className="relative flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg bg-[#2B2B2E] hover:bg-[#3A4656] active:scale-95 text-[#B7B2A6] hover:text-[#EDEAE2] transition-all focus:outline-none focus:ring-2 focus:ring-[#5DCAA5]/50 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
       >
         {copied ? (
           <Check className="w-4 h-4 text-[#5DCAA5] animate-in zoom-in-50 duration-150" />
