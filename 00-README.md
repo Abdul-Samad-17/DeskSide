@@ -53,7 +53,7 @@ Keep this updated as you go — add a line each time a phase in
 
 - [x] Phase 0 — Repo scaffold + environment setup
 - [x] Phase 1 — Database schema live on Supabase
-- [ ] Phase 2 — Auth/password gate + vault gate working end-to-end
+- [x] Phase 2 — Auth/password gate + vault gate working end-to-end
 - [ ] Phase 3 — Desk UI shell (static, no real data yet)
 - [ ] Phase 4 — Drawers wired to real data (CRUD)
 - [ ] Phase 5 — Memory-game gate + hidden bypass
