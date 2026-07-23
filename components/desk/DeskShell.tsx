@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RoomScene, HOTSPOTS, HotspotConfig } from "./RoomScene";
+import { RoomScene, HotspotConfig } from "./RoomScene";
 import { MobileHotspotList } from "./MobileHotspotList";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +10,7 @@ import { PersonalForm } from "@/components/forms/PersonalForm";
 import { ProfessionalForm } from "@/components/forms/ProfessionalForm";
 import { GamingForm } from "@/components/forms/GamingForm";
 import { SocialForm } from "@/components/forms/SocialForm";
-import { LogOut, ShieldAlert, Sparkles } from "lucide-react";
+import { LogOut, ShieldAlert } from "lucide-react";
 
 export function DeskShell() {
   const router = useRouter();
@@ -18,14 +18,11 @@ export function DeskShell() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Handle hotspot selection from panoramic scene or mobile card list
   const handleSelectHotspot = (hotspot: HotspotConfig) => {
     setSelectedHotspot(hotspot);
   };
 
-  // Triggered when camera pan finishes (550ms)
   const handlePanComplete = (hotspot: HotspotConfig) => {
-    // If vault is selected, redirect to /desk/vault entrance
     if (hotspot.id === "drawer") {
       router.push("/desk/vault");
       return;
@@ -33,7 +30,6 @@ export function DeskShell() {
     setIsModalOpen(true);
   };
 
-  // Close modal and reset camera position
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedHotspot(null);
@@ -50,27 +46,29 @@ export function DeskShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0F1A28] text-[#EDEAE2] flex flex-col font-sans">
-      {/* Navigation Header */}
-      <header className="w-full border-b border-[#3A4656]/50 bg-[#1B2A3D]/90 backdrop-blur-md px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <div className="fixed inset-0 w-screen h-screen overflow-hidden bg-[#0F1A28] text-[#EDEAE2] font-sans">
+      {/* Full-Bleed Persistent Overlay Navigation Header */}
+      <header className="fixed top-0 inset-x-0 z-40 border-b border-[#3A4656]/50 bg-[#1B2A3D]/80 backdrop-blur-md px-4 sm:px-6 py-3 flex items-center justify-between shadow-lg">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 rounded-lg bg-[#B9895C] flex items-center justify-center font-bold text-[#1B2A3D] shadow-md">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#B9895C] to-[#7A5236] flex items-center justify-center font-black text-[#1B2A3D] shadow-md">
             DS
           </div>
           <div>
-            <h1 className="text-lg font-bold text-[#EDEAE2] leading-none">DeskSide</h1>
-            <p className="text-xs text-[#B7B2A6] mt-0.5">Study Room Vault</p>
+            <h1 className="text-base sm:text-lg font-black text-[#EDEAE2] tracking-wider uppercase leading-none glow-text-lamp">
+              DeskSide
+            </h1>
+            <p className="text-[11px] text-[#B7B2A6] mt-0.5">Study Room Scene</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3">
           <Button
             variant="secondary"
             size="sm"
             onClick={() => router.push("/desk/vault")}
-            className="hidden sm:inline-flex"
+            className="min-h-[44px] px-3.5"
           >
-            <ShieldAlert className="w-3.5 h-3.5 mr-1.5 text-[#F2B84B]" />
+            <ShieldAlert className="w-4 h-4 mr-1.5 text-[#F2B84B]" />
             Vault
           </Button>
 
@@ -79,39 +77,26 @@ export function DeskShell() {
             size="sm"
             onClick={handleLogout}
             disabled={isLoggingOut}
+            className="min-h-[44px] px-3"
           >
-            <LogOut className="w-3.5 h-3.5 mr-1.5" />
+            <LogOut className="w-4 h-4 mr-1.5" />
             {isLoggingOut ? "Exiting…" : "Log Out"}
           </Button>
         </div>
       </header>
 
-      {/* Main Room View Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 sm:py-8 flex flex-col items-center justify-center gap-6">
-        {/* Helper Banner */}
-        <div className="w-full max-w-[1200px] flex items-center justify-between bg-[#1B2A3D]/60 border border-[#3A4656]/50 px-4 py-2.5 rounded-xl text-xs text-[#B7B2A6]">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-4 h-4 text-[#F2B84B]" />
-            <span>
-              Click any highlighted room object to inspect details and copy fields.
-            </span>
-          </div>
-          <span className="hidden sm:inline text-[#3FD1E0]">
-            Panoramic Camera Pan Active
-          </span>
-        </div>
+      {/* Desktop / Tablet Full-Bleed Panoramic Spatial Scene */}
+      <div className="w-full h-full hidden md:block">
+        <RoomScene
+          activeHotspotId={selectedHotspot?.id || null}
+          onSelectHotspot={handleSelectHotspot}
+          onPanComplete={handlePanComplete}
+          onResetView={() => setSelectedHotspot(null)}
+        />
+      </div>
 
-        {/* Desktop / Tablet Spatial Panoramic Room Scene */}
-        <div className="w-full hidden md:block">
-          <RoomScene
-            activeHotspotId={selectedHotspot?.id || null}
-            onSelectHotspot={handleSelectHotspot}
-            onPanComplete={handlePanComplete}
-            onResetView={() => setSelectedHotspot(null)}
-          />
-        </div>
-
-        {/* Mobile Fallback View (Card List) */}
+      {/* Mobile Fallback Overlay View (Card List over full-bleed room backdrop) */}
+      <div className="w-full h-full md:hidden overflow-y-auto pt-20 px-4 pb-8 z-10 relative">
         <MobileHotspotList
           onSelectHotspot={(hotspot) => {
             if (hotspot.id === "drawer") {
@@ -122,7 +107,7 @@ export function DeskShell() {
             setIsModalOpen(true);
           }}
         />
-      </main>
+      </div>
 
       {/* Data Detail Modal Overlay */}
       {selectedHotspot && (
@@ -133,16 +118,9 @@ export function DeskShell() {
           subtitle={`Inspect and copy fields from ${selectedHotspot.label.toLowerCase()}`}
         >
           <div className="space-y-3">
-            {/* Character / Personal Info Real CRUD Form */}
             {selectedHotspot.id === "character" && <PersonalForm />}
-
-            {/* Laptop / Professional Info Real CRUD Form */}
             {selectedHotspot.id === "laptop" && <ProfessionalForm />}
-
-            {/* Phone / Social Links Real CRUD Form */}
             {selectedHotspot.id === "phone" && <SocialForm />}
-
-            {/* Controllers / Gaming Real CRUD Form */}
             {selectedHotspot.id === "controllers" && <GamingForm />}
           </div>
         </Modal>

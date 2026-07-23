@@ -68,15 +68,39 @@ light-on-dark text tokens above, not the old warm-light-background tokens.
 
 Since this is one continuous wide image rather than separate icon regions:
 
-- The room image is rendered at a fixed aspect ratio, wider than the
-  viewport, inside a `overflow: hidden` container.
-- Each hotspot (section 2) has **fixed x/y coordinates + a zoom level**,
-  defined once as a small config object (e.g.
-  `{ id: 'laptop', x: 62%, y: 45%, zoom: 1.4 }`) — not hardcoded into the
-  image or SVG paths, per the 3D-migration-friendliness note in section 1.
+- **The room image must be full-bleed** — it fills the entire viewport
+  (100% width and height of the visible page area, no padding, no card
+  border, no visible dead space around it), at any screen size, on both
+  desktop and mobile. It is the page's background, not an image sitting
+  inside a container on the page. The header/chrome from section 9 sits on
+  top of it (e.g. via a semi-transparent bar), not above it in normal
+  document flow.
+- Use `object-fit: cover` (or the CSS-in-JS/Tailwind equivalent) so the
+  image always fills the viewport completely regardless of the viewport's
+  aspect ratio, cropping the image's edges as needed rather than
+  letterboxing or leaving visible background around it.
+- **Hotspot positioning must account for the cover-fit crop, not just be a
+  naive percentage of the container.** This is important: when an image is
+  scaled with `object-fit: cover`, the browser scales it up until it fully
+  covers the container and then crops the overflow — so a hotspot's
+  position as a raw "% of container width/height" will drift away from the
+  actual object it's meant to mark whenever the container's aspect ratio
+  differs from the image's native aspect ratio (this is almost certainly
+  why hotspots currently appear shifted from their intended objects). Fix
+  this properly: store each hotspot's position as a fraction of the
+  image's *natural* width/height (e.g. based on the original
+  room-scene.png's actual pixel dimensions), then compute its on-screen
+  position at render time (and on every resize) using the actual
+  cover-fit scale factor and crop offset for the current viewport —
+  not a fixed percentage assumed to map 1:1 onto the container.
+- Each hotspot (section 2) has **fixed x/y coordinates (as fractions of the
+  image's natural dimensions) + a zoom level**, defined once as a small
+  config object (e.g. `{ id: 'laptop', x: 0.62, y: 0.45, zoom: 1.4 }`) —
+  not hardcoded into the image or SVG paths, per the 3D-migration-
+  friendliness note in section 1.
 - On load, the camera sits at a neutral wide default framing (e.g. showing
   the desk area, since that's the primary "home" focus).
-- Clicking a hotspot animates the container's CSS `transform` (translate +
+- Clicking a hotspot animates the room layer's CSS `transform` (translate +
   scale) to that hotspot's coordinates over **~500–700ms ease-in-out** —
   slightly slower than the old 300ms drawer-open timing, since this is a
   simulated "camera move" and should feel deliberate, not snappy.
@@ -87,7 +111,11 @@ Since this is one continuous wide image rather than separate icon regions:
   well) — instead show a simplified vertical list of the same hotspots as
   large tappable illustrated cards (cropped close-ups of each hotspot from
   the same source image), consistent with the "mobile fallback" approach
-  already specified for the old desk concept.
+  already specified for the old desk concept. The full-bleed requirement
+  above still applies to whatever background treatment is used on mobile
+  (e.g. a cropped/blurred version of the room as an ambient backdrop behind
+  the card list), so the app never shows a boxed-in image with visible
+  empty space around it on any device.
 
 ## 5. Typography
 
