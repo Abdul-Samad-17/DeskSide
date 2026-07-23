@@ -140,11 +140,58 @@ signals "this is data to copy," not prose.
 - Keep all animations under ~350ms — this is a personal utility app used
   many times a day; delight should never come at the cost of speed.
 
-## 9. The memory-game gate screen (`/`)
+## 9. Shared chrome for all pre-desk "gate" screens
+
+This applies consistently to **every** screen a visitor sees before reaching
+`/desk` — currently `/` (memory game) and `/unlock`, and later `/desk/vault`'s
+password prompt. These are visually a family of screens, not one-offs, so
+build a single shared layout/wrapper component for them rather than
+restyling each page separately.
+
+**Persistent header bar** (same on every gate screen):
+- Left: "DESKSIDE" wordmark, warm accent color (`--lamp-glow`), bold,
+  small-caps or uppercase tracking.
+- Right: a small pill/badge naming the current screen's purpose (e.g. "Site
+  Security Gate" on `/unlock`, "Memory Challenge" or similar on `/`) —
+  subtle background, muted border, not a full nav menu.
+- This header must actually render on every gate screen — if a screen (like
+  the memory game) currently only shows a centered title with no persistent
+  header bar, that's a gap to fix, not an intentional difference.
+
+**Ambient floating background elements:**
+- Increase the count from whatever was just built to roughly **6-10**
+  elements on screen at once (desk/office-themed line icons: key, pencil,
+  sparkle/star, book, paperclip, small dot clusters), scattered across the
+  full viewport, not clustered only in corners.
+- Increase drift speed noticeably from the current pass — still gentle and
+  ambient, not distracting, but currently reads as nearly static. Vary
+  speed/direction slightly per element so they don't all move in sync.
+- Keep opacity low (roughly 15-25%) so they stay background texture, not
+  competing with the actual UI.
+
+**Color richness (applies to every gate + desk screen, not just this one):**
+The current dark palette is reading as flat/dull rather than moody. Keep
+the dark navy base (`--room-wall-dark`) but make accent colors noticeably
+more saturated/vivid against it — `--lamp-glow` and `--monitor-glow`
+specifically should read as genuinely glowing highlights (consider a soft
+CSS box-shadow/blur "glow" behind key elements using these colors, not just
+flat fill), so the contrast between "dark room" and "warm/cool light
+sources" feels intentional rather than everything sitting at similar low
+saturation.
+
+## 10. The memory-game gate screen (`/`)
+
+Uses the shared chrome from section 9 above (persistent header bar,
+ambient floating elements, richer glow accents) in addition to the
+following, game-specific details:
 
 - Grid of 12 or 16 face-down cards, desk/office-themed pairs (e.g. book,
   lamp, pencil, coffee mug, key, clock — thematically consistent with the
   desk).
+- **Card backs:** a solid theme-matching color/gradient (e.g. drawer-wood
+  or desk-wood tones, or a deep warm-toned fill), no question mark or any
+  other placeholder glyph on the hidden face — the back should look like a
+  designed card back, not an empty state.
 - One card flips per tap; second card flip triggers match check.
 - On mismatch: brief pause (~800ms) showing both cards, then flip back down
   — and per the agreed design, the two mismatched cards' underlying images
@@ -153,23 +200,23 @@ signals "this is data to copy," not prose.
   intentional).
 - On match: cards fade out / get "collected" with a small particle-ish
   flourish, removed from the grid.
-- Page title area contains the **hidden bypass** — see
-  `07-security-and-vault.md` for exact spec; visually it's just a small
-  decorative dot or flourish character within the title styling, with zero
-  visual feedback on click.
+- The **hidden bypass** lives within the header wordmark from section 9 (not
+  a separate title) — see `07-security-and-vault.md` for exact spec;
+  visually it's just a small decorative dot or flourish character within
+  that styling, with zero visual feedback on click.
 - No visible "you win" state is expected in normal use (this is intentionally
   a near-unwinnable decoy for strangers) — but do still implement a genuine
   win condition (all pairs cleared) that redirects to `/unlock`, for
   completeness/fairness of the game itself and in case the random swap
   happens to let someone win legitimately.
 
-## 10. Iconography
+## 11. Iconography
 
 Use a single consistent icon set throughout (e.g. `lucide-react`, already
 available in this build environment) rather than mixing icon styles. Icons
 should be line-style, warm-toned (not pure black), consistent stroke width.
 
-## 11. Accessibility baseline
+## 12. Accessibility baseline
 
 - All copy buttons must have `aria-label`s (e.g. "Copy email address").
 - Color contrast for text on the wood/warm backgrounds must meet at least

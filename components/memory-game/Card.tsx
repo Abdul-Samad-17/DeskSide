@@ -51,18 +51,19 @@ export function Card({ card, onClick, disabled }: CardProps) {
       } focus:outline-none focus:ring-2 focus:ring-[#3FD1E0]/50`}
     >
       <div
-        className={`w-full h-full rounded-xl sm:rounded-2xl border transition-all duration-300 flex items-center justify-center shadow-lg ${
+        className={`w-full h-full rounded-xl sm:rounded-2xl transition-all duration-300 flex items-center justify-center shadow-xl overflow-hidden ${
           card.isFlipped
-            ? "bg-[#1B2A3D] border-[#3FD1E0] text-[#3FD1E0]"
-            : "bg-[#2B2B2E] hover:bg-[#3A4656] border-[#3A4656] text-[#B7B2A6]"
+            ? "bg-[#1B2A3D] border-2 border-[#3FD1E0] text-[#3FD1E0] glow-monitor"
+            : "bg-gradient-to-br from-[#B9895C] via-[#A9764F] to-[#7A5236] border-2 border-[#F2B84B]/50 hover:border-[#F2B84B]"
         }`}
       >
         {card.isFlipped ? (
           <IconComponent className="w-7 h-7 sm:w-10 sm:h-10 animate-in zoom-in-50 duration-200" />
         ) : (
-          <span className="text-xl sm:text-2xl font-bold opacity-30 select-none text-[#F2B84B]">
-            ?
-          </span>
+          /* Solid Designed Card Back — No placeholder glyph */
+          <div className="w-full h-full p-1.5 flex items-center justify-center">
+            <div className="w-full h-full border border-[#EDEAE2]/20 rounded-lg sm:rounded-xl bg-black/10" />
+          </div>
         )}
       </div>
     </button>
