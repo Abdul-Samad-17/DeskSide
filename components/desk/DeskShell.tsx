@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { RoomScene, HOTSPOTS, HotspotConfig } from "./RoomScene";
 import { MobileHotspotList } from "./MobileHotspotList";
 import { Modal } from "@/components/ui/Modal";
-import { CopyField } from "@/components/ui/CopyField";
 import { Button } from "@/components/ui/Button";
 import { PersonalForm } from "@/components/forms/PersonalForm";
 import { ProfessionalForm } from "@/components/forms/ProfessionalForm";
 import { GamingForm } from "@/components/forms/GamingForm";
+import { SocialForm } from "@/components/forms/SocialForm";
 import { LogOut, ShieldAlert, Sparkles } from "lucide-react";
 
 export function DeskShell() {
@@ -139,20 +139,8 @@ export function DeskShell() {
             {/* Laptop / Professional Info Real CRUD Form */}
             {selectedHotspot.id === "laptop" && <ProfessionalForm />}
 
-            {/* Phone / Social Links Placeholder Data */}
-            {selectedHotspot.id === "phone" && (
-              <>
-                <CopyField
-                  label="Instagram"
-                  value="https://instagram.com/abdulsamad.17"
-                />
-                <CopyField
-                  label="Facebook"
-                  value="https://facebook.com/abdulsamad.official"
-                />
-                <CopyField label="Snapchat" value="abdulsamad_17" />
-              </>
-            )}
+            {/* Phone / Social Links Real CRUD Form */}
+            {selectedHotspot.id === "phone" && <SocialForm />}
 
             {/* Controllers / Gaming Real CRUD Form */}
             {selectedHotspot.id === "controllers" && <GamingForm />}
