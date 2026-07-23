@@ -1,3 +1,5 @@
 # ignore non-production scripts and vault documentation from Vercel deployment builds
 scripts/
 vault-docs/
+vault-docs2/
+
