@@ -9,6 +9,7 @@ import { CopyField } from "@/components/ui/CopyField";
 import { Button } from "@/components/ui/Button";
 import { PersonalForm } from "@/components/forms/PersonalForm";
 import { ProfessionalForm } from "@/components/forms/ProfessionalForm";
+import { GamingForm } from "@/components/forms/GamingForm";
 import { LogOut, ShieldAlert, Sparkles } from "lucide-react";
 
 export function DeskShell() {
@@ -153,18 +154,8 @@ export function DeskShell() {
               </>
             )}
 
-            {/* Controllers / Gaming Placeholder Data */}
-            {selectedHotspot.id === "controllers" && (
-              <>
-                <CopyField
-                  label="PUBG Mobile Character ID"
-                  value="5129847302"
-                  isMonospace
-                />
-                <CopyField label="PUBG In-Game Name" value="DeskSideRider" />
-                <CopyField label="Server / Region" value="Asia / Pakistan" />
-              </>
-            )}
+            {/* Controllers / Gaming Real CRUD Form */}
+            {selectedHotspot.id === "controllers" && <GamingForm />}
           </div>
         </Modal>
       )}
