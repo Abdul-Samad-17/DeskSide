@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Lock, Loader2, ArrowLeft } from "lucide-react";
+import { Lock, Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { GateScreenWrapper } from "./GateScreenWrapper";
 
@@ -24,6 +24,7 @@ export function PasswordGateCard({
 }: PasswordGateCardProps) {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
@@ -89,17 +90,32 @@ export function PasswordGateCard({
               >
                 Password
               </label>
-              <input
-                id="passwordInput"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                required
-                autoFocus
-                autoComplete="current-password"
-                className="w-full min-h-[46px] px-4 py-2.5 text-base font-mono bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#3A4656] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all"
-              />
+              <div className="relative flex items-center">
+                <input
+                  id="passwordInput"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  autoFocus
+                  autoComplete="current-password"
+                  className="w-full min-h-[46px] pl-4 pr-12 py-2.5 text-base font-mono bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#3A4656] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#B7B2A6] hover:text-[#EDEAE2] rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#F2B84B]/50"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4 text-[#F2B84B]" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {error && (

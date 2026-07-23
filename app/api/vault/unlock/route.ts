@@ -37,8 +37,8 @@ export async function POST(req: Request) {
     }
 
     // 4. Verify vault password hash
-    const vaultHash = process.env.VAULT_PASSWORD_HASH;
-    if (!vaultHash) {
+    const rawHash = process.env.VAULT_PASSWORD_HASH;
+    if (!rawHash) {
       console.error("VAULT_PASSWORD_HASH missing from environment variables");
       return NextResponse.json(
         { error: "Incorrect password" },
@@ -46,6 +46,7 @@ export async function POST(req: Request) {
       );
     }
 
+    const vaultHash = rawHash.trim().replace(/^['"]|['"]$/g, "");
     const match = await bcrypt.compare(vaultPassword, vaultHash);
     if (!match) {
       return NextResponse.json(
@@ -60,7 +61,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Vault unlock endpoint error:", error);
-    // Always return generic error message on failure
     return NextResponse.json(
       { error: "Incorrect password" },
       { status: 401 }

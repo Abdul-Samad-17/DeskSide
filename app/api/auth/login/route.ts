@@ -28,8 +28,8 @@ export async function POST(req: Request) {
     }
 
     // 3. Verify main site password hash
-    const mainHash = process.env.MAIN_PASSWORD_HASH;
-    if (!mainHash) {
+    const rawHash = process.env.MAIN_PASSWORD_HASH;
+    if (!rawHash) {
       console.error("MAIN_PASSWORD_HASH missing from environment variables");
       return NextResponse.json(
         { error: "Incorrect password" },
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
       );
     }
 
+    const mainHash = rawHash.trim().replace(/^['"]|['"]$/g, "");
     const match = await bcrypt.compare(password, mainHash);
     if (!match) {
       return NextResponse.json(
@@ -51,7 +52,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Login endpoint error:", error);
-    // Always return generic error message on failure
     return NextResponse.json(
       { error: "Incorrect password" },
       { status: 401 }
