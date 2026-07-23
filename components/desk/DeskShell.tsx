@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { CopyField } from "@/components/ui/CopyField";
 import { Button } from "@/components/ui/Button";
 import { PersonalForm } from "@/components/forms/PersonalForm";
+import { ProfessionalForm } from "@/components/forms/ProfessionalForm";
 import { LogOut, ShieldAlert, Sparkles } from "lucide-react";
 
 export function DeskShell() {
@@ -134,27 +135,8 @@ export function DeskShell() {
             {/* Character / Personal Info Real CRUD Form */}
             {selectedHotspot.id === "character" && <PersonalForm />}
 
-            {/* Laptop / Professional Info Placeholder Data */}
-            {selectedHotspot.id === "laptop" && (
-              <>
-                <CopyField
-                  label="LinkedIn Profile"
-                  value="https://linkedin.com/in/abdul-samad-17"
-                />
-                <CopyField
-                  label="GitHub Profile"
-                  value="https://github.com/Abdul-Samad-17"
-                />
-                <CopyField
-                  label="Portfolio URL"
-                  value="https://abdulsamad.dev"
-                />
-                <CopyField
-                  label="CV / Resume Document"
-                  value="Abdul_Samad_CV_2026.pdf"
-                />
-              </>
-            )}
+            {/* Laptop / Professional Info Real CRUD Form */}
+            {selectedHotspot.id === "laptop" && <ProfessionalForm />}
 
             {/* Phone / Social Links Placeholder Data */}
             {selectedHotspot.id === "phone" && (
