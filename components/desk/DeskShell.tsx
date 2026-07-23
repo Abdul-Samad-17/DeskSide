@@ -7,6 +7,7 @@ import { MobileHotspotList } from "./MobileHotspotList";
 import { Modal } from "@/components/ui/Modal";
 import { CopyField } from "@/components/ui/CopyField";
 import { Button } from "@/components/ui/Button";
+import { PersonalForm } from "@/components/forms/PersonalForm";
 import { LogOut, ShieldAlert, Sparkles } from "lucide-react";
 
 export function DeskShell() {
@@ -130,25 +131,8 @@ export function DeskShell() {
           subtitle={`Inspect and copy fields from ${selectedHotspot.label.toLowerCase()}`}
         >
           <div className="space-y-3">
-            {/* Character / Personal Info Placeholder Data */}
-            {selectedHotspot.id === "character" && (
-              <>
-                <CopyField label="Full Name" value="Abdul Samad" />
-                <CopyField
-                  label="Primary Email"
-                  value="abdulsammadsardar17@gmail.com"
-                />
-                <CopyField
-                  label="Secondary Email"
-                  value="abdul.samad.work@gmail.com"
-                />
-                <CopyField
-                  label="Phone Number"
-                  value="+92 300 1234567"
-                  isMonospace
-                />
-              </>
-            )}
+            {/* Character / Personal Info Real CRUD Form */}
+            {selectedHotspot.id === "character" && <PersonalForm />}
 
             {/* Laptop / Professional Info Placeholder Data */}
             {selectedHotspot.id === "laptop" && (
