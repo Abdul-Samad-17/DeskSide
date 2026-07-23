@@ -1,0 +1,75 @@
+"use client";
+
+import React, { useState } from "react";
+import { Copy, Check } from "lucide-react";
+
+interface CopyFieldProps {
+  label: string;
+  value: string;
+  isMonospace?: boolean;
+  isSensitive?: boolean;
+}
+
+export function CopyField({
+  label,
+  value,
+  isMonospace = false,
+  isSensitive = false,
+}: CopyFieldProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 800);
+    } catch {
+      // Fallback if clipboard API fails
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 800);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-between p-3 rounded-lg bg-[#0F1A28]/60 border border-[#3A4656]/50 hover:border-[#3A4656] transition-colors group">
+      <div className="flex-1 min-w-0 pr-3">
+        <span className="block text-xs font-medium text-[#B7B2A6] uppercase tracking-wider">
+          {label}
+        </span>
+        <span
+          className={`block text-sm text-[#EDEAE2] truncate mt-0.5 ${
+            isMonospace ? "font-mono tracking-wide text-amber-200/90" : ""
+          }`}
+        >
+          {isSensitive ? "••••••••••••" : value || "—"}
+        </span>
+      </div>
+
+      <button
+        onClick={handleCopy}
+        disabled={!value}
+        aria-label={`Copy ${label}`}
+        title={`Copy ${label}`}
+        className="relative flex items-center justify-center w-8 h-8 rounded-md bg-[#2B2B2E] hover:bg-[#3A4656] text-[#B7B2A6] hover:text-[#EDEAE2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#5DCAA5]/50 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+      >
+        {copied ? (
+          <Check className="w-4 h-4 text-[#5DCAA5] animate-in zoom-in-50 duration-150" />
+        ) : (
+          <Copy className="w-4 h-4" />
+        )}
+        {copied && (
+          <span className="absolute -top-7 right-0 px-2 py-0.5 text-[10px] font-semibold text-[#1B2A3D] bg-[#5DCAA5] rounded shadow-md pointer-events-none whitespace-nowrap animate-in fade-in slide-in-from-bottom-1 duration-150">
+            Copied!
+          </span>
+        )}
+      </button>
+    </div>
+  );
+}
