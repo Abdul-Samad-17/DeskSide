@@ -57,7 +57,7 @@ export function CopyField({
         disabled={!value}
         aria-label={`Copy ${label}`}
         title={`Copy ${label}`}
-        className="relative flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg bg-[#2B2B2E] hover:bg-[#3A4656] active:scale-95 text-[#B7B2A6] hover:text-[#EDEAE2] transition-all focus:outline-none focus:ring-2 focus:ring-[#5DCAA5]/50 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+        className="relative flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl bg-[#2B2B2E] hover:bg-[#3A4656] active:scale-95 text-[#B7B2A6] hover:text-[#EDEAE2] transition-all focus:outline-none focus:ring-2 focus:ring-[#5DCAA5]/50 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
       >
         {copied ? (
           <Check className="w-4 h-4 text-[#5DCAA5] animate-in zoom-in-50 duration-150" />
