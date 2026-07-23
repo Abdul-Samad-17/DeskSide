@@ -75,14 +75,18 @@ export function RoomScene({
 }: RoomSceneProps) {
   const panTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Client hydration flag to prevent SSR attribute mismatch
+  const [mounted, setMounted] = useState(false);
+
   // Screen viewport dimensions state
   const [viewport, setViewport] = useState<{ w: number; h: number }>({
-    w: typeof window !== "undefined" ? window.innerWidth : 1920,
-    h: typeof window !== "undefined" ? window.innerHeight : 1080,
+    w: 1920,
+    h: 1080,
   });
 
-  // Track window resize dynamically
+  // Track window resize dynamically and enable client math on mount
   useEffect(() => {
+    setMounted(true);
     const handleResize = () => {
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     };
@@ -123,7 +127,7 @@ export function RoomScene({
     transition: "transform 600ms cubic-bezier(0.4, 0, 0.2, 1)",
   };
 
-  if (activeHotspot) {
+  if (activeHotspot && mounted) {
     const activeCoords = getOnScreenCoords(activeHotspot.u, activeHotspot.v);
     const translateX = viewport.w / 2 - activeCoords.leftPx;
     const translateY = viewport.h / 2 - activeCoords.topPx;
@@ -181,18 +185,22 @@ export function RoomScene({
           className="object-cover pointer-events-none select-none"
         />
 
-        {/* Hotspot Markers Overlay (Recalculated dynamically on cover fit) */}
+        {/* Hotspot Markers Overlay */}
         {HOTSPOTS.map((hotspot) => {
           const coords = getOnScreenCoords(hotspot.u, hotspot.v);
           const isActive = activeHotspotId === hotspot.id;
+
+          // Prevent SSR hydration mismatch: render normalized % during SSR/initial pass, client math after mount
+          const leftVal = mounted ? `${coords.leftPercent}%` : `${hotspot.u * 100}%`;
+          const topVal = mounted ? `${coords.topPercent}%` : `${hotspot.v * 100}%`;
 
           return (
             <button
               key={hotspot.id}
               onClick={() => handleHotspotClick(hotspot)}
               style={{
-                left: `${coords.leftPercent}%`,
-                top: `${coords.topPercent}%`,
+                left: leftVal,
+                top: topVal,
               }}
               aria-label={`Inspect ${hotspot.label}`}
               className={`absolute -translate-x-1/2 -translate-y-1/2 group/marker flex items-center justify-center transition-all duration-300 focus:outline-none cursor-pointer ${
