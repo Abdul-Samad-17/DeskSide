@@ -39,6 +39,7 @@ export async function POST(req: Request) {
 
     const mainHash = rawHash.trim().replace(/^['"]|['"]$/g, "");
     const match = await bcrypt.compare(password, mainHash);
+
     if (!match) {
       return NextResponse.json(
         { error: "Incorrect password" },
