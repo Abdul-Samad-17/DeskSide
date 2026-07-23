@@ -22,40 +22,40 @@ export const HOTSPOTS: HotspotConfig[] = [
     id: "character",
     label: "Character",
     sectionTitle: "Personal Info",
-    u: 0.59,
-    v: 0.51,
+    u: 0.52,
+    v: 0.45,
     zoom: 1.5,
   },
   {
     id: "laptop",
     label: "Laptop",
     sectionTitle: "Professional Info",
-    u: 0.655,
-    v: 0.59,
+    u: 0.59,
+    v: 0.42,
     zoom: 1.6,
   },
   {
     id: "phone",
     label: "Phone",
     sectionTitle: "Social Corkboard",
-    u: 0.716,
-    v: 0.62,
+    u: 0.67,
+    v: 0.525,
     zoom: 1.8,
   },
   {
     id: "controllers",
     label: "Game Controllers",
     sectionTitle: "Game Shelf",
-    u: 0.461,
-    v: 0.638,
+    u: 0.735,
+    v: 0.54,
     zoom: 1.7,
   },
   {
     id: "drawer",
     label: "Drawer Unit",
     sectionTitle: "Safe / Vault",
-    u: 0.81,
-    v: 0.677,
+    u: 0.85,
+    v: 0.70,
     zoom: 1.5,
   },
 ];
@@ -94,12 +94,13 @@ export function RoomScene({
 
   const activeHotspot = HOTSPOTS.find((h) => h.id === activeHotspotId);
 
-  // Cover-fit scale & dimensions
+  // Cover-fit scale & dimensions (with vertical bias to position image slightly to bottom side)
   const scale = Math.max(viewport.w / NATURAL_WIDTH, viewport.h / NATURAL_HEIGHT);
   const renderedW = NATURAL_WIDTH * scale;
   const renderedH = NATURAL_HEIGHT * scale;
   const offsetX = (viewport.w - renderedW) / 2;
-  const offsetY = (viewport.h - renderedH) / 2;
+  // Shift image slightly downward by adding vertical offset bias
+  const offsetY = (viewport.h - renderedH) / 2 + 35;
 
   // Compute camera pan transform (600ms ease-in-out translation + scaling)
   let transformStyle: React.CSSProperties = {
@@ -176,7 +177,7 @@ export function RoomScene({
             className="object-fill pointer-events-none select-none"
           />
 
-          {/* Hotspot Markers Overlay (Positioned exactly on normalized image percentages) */}
+          {/* Hotspot Markers Overlay */}
           {HOTSPOTS.map((hotspot) => {
             const isActive = activeHotspotId === hotspot.id;
 
