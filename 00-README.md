@@ -58,4 +58,4 @@ Keep this updated as you go — add a line each time a phase in
 - [x] Phase 4 — Drawers wired to real data (CRUD)
 - [x] Phase 5 — Memory-game gate + hidden bypass
 - [x] Phase 6 — Vault (CNIC etc.) with field-level encryption
-- [ ] Phase 7 — Polish, mobile responsiveness, deploy to Vercel
+- [x] Phase 7 — Polish, mobile responsiveness, deploy to Vercel
