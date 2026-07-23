@@ -1,74 +1,40 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PasswordGateCard } from "@/components/auth/PasswordGateCard";
 
-export default function VaultPage() {
+export default function VaultEntrancePage() {
   const router = useRouter();
-  const [vaultPassword, setVaultPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
+  const handleUnlockVault = async (password: string) => {
     try {
       const res = await fetch("/api/vault/unlock", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vaultPassword }),
+        body: JSON.stringify({ vaultPassword: password }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Incorrect password");
-        setLoading(false);
-        return;
+        return { success: false, error: data.error || "Incorrect password" };
       }
 
       router.push("/desk/vault/unlocked");
+      return { success: true };
     } catch {
-      setError("Something went wrong. Please try again.");
-      setLoading(false);
+      return { success: false, error: "Something went wrong. Please try again." };
     }
-  }
+  };
 
   return (
-    <main style={{ padding: "2rem", fontFamily: "monospace" }}>
-      <h1>DeskSide — Vault Entrance</h1>
-      <p style={{ color: "#666", marginBottom: "1rem" }}>
-        [Unstyled test page — Phase 2 verification only]
-      </p>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: "1rem" }}>
-          <label htmlFor="vaultPassword">
-            Enter Vault Passphrase:
-            <br />
-            <input
-              id="vaultPassword"
-              type="password"
-              value={vaultPassword}
-              onChange={(e) => setVaultPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              style={{ marginTop: "0.5rem", padding: "0.5rem", width: "300px" }}
-            />
-          </label>
-        </div>
-        {error && (
-          <p style={{ color: "red", marginBottom: "1rem" }}>{error}</p>
-        )}
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
-        >
-          {loading ? "Unlocking Safe…" : "Unlock Safe"}
-        </button>
-      </form>
-    </main>
+    <PasswordGateCard
+      title="Unlock Study Room Safe"
+      subtitle="Enter your secondary vault passphrase to issue a 10-minute encrypted access token."
+      badgeText="Vault Security Gate"
+      onSubmitPassword={handleUnlockVault}
+      backLink="/desk"
+      backLinkLabel="← Desk"
+    />
   );
 }

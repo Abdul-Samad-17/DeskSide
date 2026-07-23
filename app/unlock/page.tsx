@@ -1,19 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PasswordGateCard } from "@/components/auth/PasswordGateCard";
 
 export default function UnlockPage() {
   const router = useRouter();
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
+  const handleLogin = async (password: string) => {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -24,51 +17,22 @@ export default function UnlockPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Incorrect password");
-        setLoading(false);
-        return;
+        return { success: false, error: data.error || "Incorrect password" };
       }
 
       router.push("/desk");
+      return { success: true };
     } catch {
-      setError("Something went wrong. Please try again.");
-      setLoading(false);
+      return { success: false, error: "Something went wrong. Please try again." };
     }
-  }
+  };
 
   return (
-    <main style={{ padding: "2rem", fontFamily: "monospace" }}>
-      <h1>DeskSide — Unlock</h1>
-      <p style={{ color: "#666", marginBottom: "1rem" }}>
-        [Unstyled test page — Phase 2 verification only]
-      </p>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: "1rem" }}>
-          <label htmlFor="password">
-            Enter password:
-            <br />
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              style={{ marginTop: "0.5rem", padding: "0.5rem", width: "300px" }}
-            />
-          </label>
-        </div>
-        {error && (
-          <p style={{ color: "red", marginBottom: "1rem" }}>{error}</p>
-        )}
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
-        >
-          {loading ? "Unlocking…" : "Unlock"}
-        </button>
-      </form>
-    </main>
+    <PasswordGateCard
+      title="Unlock DeskSide"
+      subtitle="Enter your primary site password to access your study room desk."
+      badgeText="Site Security Gate"
+      onSubmitPassword={handleLogin}
+    />
   );
 }
