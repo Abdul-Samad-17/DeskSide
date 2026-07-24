@@ -242,9 +242,9 @@ export function RoomScene({
         </div>
       )}
 
-      {/* Calibration Clicked Points Log HUD */}
+      {/* Calibration Clicked Points Log HUD (Moved to Bottom-Left to keep Drawer on Right unobstructed) */}
       {isCalibrateMode && calibratedPoints.length > 0 && (
-        <div className="fixed bottom-6 right-6 z-50 w-80 bg-[#1B2A3D]/95 border border-[#3A4656] p-4 rounded-2xl shadow-2xl space-y-3 font-mono text-xs max-h-[60vh] overflow-y-auto">
+        <div className="fixed bottom-6 left-6 z-50 w-80 bg-[#1B2A3D]/95 border border-[#3A4656] p-4 rounded-2xl shadow-2xl space-y-3 font-mono text-xs max-h-[50vh] overflow-y-auto">
           <div className="flex items-center justify-between border-b border-[#3A4656] pb-2">
             <span className="font-bold text-[#F2B84B]">Measured Coordinates ({calibratedPoints.length})</span>
             <div className="flex items-center space-x-1">
@@ -336,7 +336,7 @@ export function RoomScene({
                 }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 z-40 flex items-center justify-center pointer-events-none"
               >
-                <span className="w-4 h-4 rounded-full bg-red-500 border-2 border-white shadow-lg flex items-center justify-center text-[9px] font-bold text-white">
+                <span className="w-5 h-5 rounded-full bg-red-500 border-2 border-white shadow-lg flex items-center justify-center text-[10px] font-bold text-white">
                   {idx + 1}
                 </span>
               </div>
