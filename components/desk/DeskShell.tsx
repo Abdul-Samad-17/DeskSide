@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { RoomScene, HotspotConfig } from "./RoomScene";
 import { MobileHotspotList } from "./MobileHotspotList";
 import { Modal } from "@/components/ui/Modal";
@@ -17,6 +18,16 @@ export function DeskShell() {
   const [selectedHotspot, setSelectedHotspot] = useState<HotspotConfig | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [windowWidth, setWindowWidth] = useState<number>(
+    typeof window !== "undefined" ? window.innerWidth : 1200
+  );
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleSelectHotspot = (hotspot: HotspotConfig) => {
     setSelectedHotspot(hotspot);
@@ -44,6 +55,10 @@ export function DeskShell() {
       setIsLoggingOut(false);
     }
   };
+
+  const isDesktop = windowWidth >= 1024;
+  const isTablet = windowWidth >= 600 && windowWidth < 1024;
+  const isMobile = windowWidth < 600;
 
   return (
     <div className="fixed inset-0 w-screen h-screen overflow-hidden bg-[#0F1A28] text-[#EDEAE2] font-sans">
@@ -85,29 +100,49 @@ export function DeskShell() {
         </div>
       </header>
 
-      {/* Desktop / Tablet Full-Bleed Panoramic Spatial Scene */}
-      <div className="w-full h-full hidden md:block">
-        <RoomScene
-          activeHotspotId={selectedHotspot?.id || null}
-          onSelectHotspot={handleSelectHotspot}
-          onPanComplete={handlePanComplete}
-          onResetView={() => setSelectedHotspot(null)}
-        />
-      </div>
+      {/* Breakpoint Tier 1 & 2: Desktop (>=1024px) & Tablet (600px - 1023px) */}
+      {!isMobile && (
+        <div className="w-full h-full">
+          <RoomScene
+            activeHotspotId={selectedHotspot?.id || null}
+            onSelectHotspot={handleSelectHotspot}
+            onPanComplete={handlePanComplete}
+            onResetView={() => setSelectedHotspot(null)}
+            isTabletMode={isTablet}
+          />
+        </div>
+      )}
 
-      {/* Mobile Fallback Overlay View (Card List over full-bleed room backdrop) */}
-      <div className="w-full h-full md:hidden overflow-y-auto pt-20 px-4 pb-8 z-10 relative">
-        <MobileHotspotList
-          onSelectHotspot={(hotspot) => {
-            if (hotspot.id === "drawer") {
-              router.push("/desk/vault");
-              return;
-            }
-            setSelectedHotspot(hotspot);
-            setIsModalOpen(true);
-          }}
-        />
-      </div>
+      {/* Breakpoint Tier 3: Mobile (<600px) Full-Bleed Ambient Backdrop + Card List */}
+      {isMobile && (
+        <div className="relative w-full h-full overflow-y-auto pt-20 px-4 pb-8 z-10">
+          {/* Full-Bleed Mobile Ambient Background Asset */}
+          <div className="fixed inset-0 z-0 pointer-events-none">
+            <Image
+              src="/images/room-scene-mobile-ambient.png"
+              alt="Ambient Room Backdrop"
+              fill
+              priority
+              className="object-cover blur-sm opacity-60"
+            />
+            <div className="absolute inset-0 bg-[#0F1A28]/70 backdrop-blur-xs" />
+          </div>
+
+          {/* Interactive Vertical Card List Overlay */}
+          <div className="relative z-10">
+            <MobileHotspotList
+              onSelectHotspot={(hotspot) => {
+                if (hotspot.id === "drawer") {
+                  router.push("/desk/vault");
+                  return;
+                }
+                setSelectedHotspot(hotspot);
+                setIsModalOpen(true);
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Data Detail Modal Overlay */}
       {selectedHotspot && (

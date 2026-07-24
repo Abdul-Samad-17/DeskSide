@@ -117,7 +117,40 @@ Since this is one continuous wide image rather than separate icon regions:
   the card list), so the app never shows a boxed-in image with visible
   empty space around it on any device.
 
-## 5. Typography
+- **Hotspot coordinates must be measured, not eyeballed.** The likely
+  reason misalignment has persisted through a prior fix attempt is that the
+  fraction values themselves (not the scaling math) were guessed. Before
+  writing final coordinates: build a temporary, dev-only "calibration
+  mode" (e.g. toggled via a query param like `?calibrate=1`) that shows the
+  full room image at its default framing with a mouse-following readout of
+  the cursor's position as a fraction of the image's natural width/height.
+  Abdul clicks the exact center of each real object (character, laptop,
+  phone, controllers, drawer) once in this mode, reads off the precise
+  fraction values shown, and those exact numbers go into the hotspot
+  config — not estimates. Remove or gate off this calibration mode from
+  production once done.
+
+## 5. Responsive art direction (breakpoint-specific compositions)
+
+A single wide (21:9) image cannot stay fully visible AND keep hotspots at
+a legible, tappable size across every viewport from a wide desktop down to
+a narrow phone — `object-fit: cover` necessarily crops the sides as the
+viewport narrows, and shrinking the whole image to fit instead makes
+hotspots too small to read or tap accurately. Solve this with **responsive
+art direction** (serving a different, purpose-composed image per
+breakpoint), not by forcing one image to stretch across all of them:
+
+| Breakpoint | Image used | Behavior |
+|---|---|---|
+| Desktop (≥1024px) | `room-scene-wide.png` (existing panoramic room) | Full camera-pan experience per section 4 |
+| Tablet / narrow desktop (600–1023px) | `room-scene-desk-focus.png` (new — a tighter, more square-ish composition centered on the desk: character, laptop, phone, controllers, drawer all visible; bed/shelf area cropped or de-emphasized) | Simplified pan (fewer/larger hotspots), or static image with tap zones if pan feels cramped at this size |
+| Mobile (<600px) | `room-scene-mobile-ambient.png` (new — a softly blurred/darkened crop of the desk area) | Used only as an ambient background behind the existing vertical card list (per section 4's mobile fallback) — not meant to be navigated directly |
+
+Implement via a `<picture>` element (or Next.js `<Image>` with per-breakpoint
+`sources`) so the browser loads only the appropriate image per screen size,
+rather than one oversized image resized in CSS.
+
+## 6. Typography
 
 | Use | Font | Size | Weight |
 |---|---|---|---|
@@ -131,7 +164,7 @@ Use a monospace font specifically for IDs/numbers (CNIC, PUBG character ID,
 phone numbers) — it makes long digit strings easier to read correctly and
 signals "this is data to copy," not prose.
 
-## 6. Layout & spacing
+## 7. Layout & spacing
 
 - Base spacing unit: **4px**, scale in multiples of 4 (4, 8, 12, 16, 24, 32,
   48, 64) — standard Tailwind spacing scale, no custom scale needed.
@@ -143,7 +176,7 @@ signals "this is data to copy," not prose.
   - List of fields, each as a row: `[label] [value] [copy icon button]`
   - An "edit" affordance (pencil icon) to update values
 
-## 7. Responsive behavior
+## 8. Responsive behavior
 
 - **Desktop (≥1024px):** Full spatial desk illustration, click on
   laptop/drawer/shelf/corkboard/safe to open that section as an overlay.
@@ -156,7 +189,7 @@ signals "this is data to copy," not prose.
   small touchscreen. Preserve the visual theme (wood textures, icons) even in
   this simplified layout.
 
-## 8. Interaction & motion
+## 9. Interaction & motion
 
 - Opening a drawer/section: **300ms ease-out** slide/scale-in of the detail
   card.
@@ -168,7 +201,7 @@ signals "this is data to copy," not prose.
 - Keep all animations under ~350ms — this is a personal utility app used
   many times a day; delight should never come at the cost of speed.
 
-## 9. Shared chrome for all pre-desk "gate" screens
+## 10. Shared chrome for all pre-desk "gate" screens
 
 This applies consistently to **every** screen a visitor sees before reaching
 `/desk` — currently `/` (memory game) and `/unlock`, and later `/desk/vault`'s
@@ -207,7 +240,7 @@ flat fill), so the contrast between "dark room" and "warm/cool light
 sources" feels intentional rather than everything sitting at similar low
 saturation.
 
-## 10. The memory-game gate screen (`/`)
+## 11. The memory-game gate screen (`/`)
 
 Uses the shared chrome from section 9 above (persistent header bar,
 ambient floating elements, richer glow accents) in addition to the
@@ -238,13 +271,13 @@ following, game-specific details:
   completeness/fairness of the game itself and in case the random swap
   happens to let someone win legitimately.
 
-## 11. Iconography
+## 12. Iconography
 
 Use a single consistent icon set throughout (e.g. `lucide-react`, already
 available in this build environment) rather than mixing icon styles. Icons
 should be line-style, warm-toned (not pure black), consistent stroke width.
 
-## 12. Accessibility baseline
+## 13. Accessibility baseline
 
 - All copy buttons must have `aria-label`s (e.g. "Copy email address").
 - Color contrast for text on the wood/warm backgrounds must meet at least
