@@ -26,46 +26,46 @@ export interface CalibratedPoint {
   pxY: number;
 }
 
-// Initial Desktop Hotspots (Will be updated with user's exact measured calibration readouts)
+// Measured Desktop Hotspot Coordinates (Exact calibration readouts from user click calibration)
 export const HOTSPOTS: HotspotConfig[] = [
   {
     id: "character",
     label: "Character",
     sectionTitle: "Personal Info",
-    u: 0.52,
-    v: 0.45,
+    u: 0.6526,
+    v: 0.4753,
     zoom: 1.5,
   },
   {
     id: "laptop",
     label: "Laptop",
     sectionTitle: "Professional Info",
-    u: 0.59,
-    v: 0.42,
+    u: 0.6948,
+    v: 0.5205,
     zoom: 1.6,
   },
   {
     id: "phone",
     label: "Phone",
     sectionTitle: "Social Corkboard",
-    u: 0.67,
-    v: 0.525,
+    u: 0.737,
+    v: 0.5866,
     zoom: 1.8,
   },
   {
     id: "controllers",
     label: "Game Controllers",
     sectionTitle: "Game Shelf",
-    u: 0.735,
-    v: 0.54,
+    u: 0.7709,
+    v: 0.5897,
     zoom: 1.7,
   },
   {
     id: "drawer",
     label: "Drawer Unit",
     sectionTitle: "Safe / Vault",
-    u: 0.85,
-    v: 0.70,
+    u: 0.8354,
+    v: 0.6664,
     zoom: 1.5,
   },
 ];
@@ -86,7 +86,12 @@ export function RoomScene({
   isTabletMode = false,
 }: RoomSceneProps) {
   const searchParams = useSearchParams();
-  const isCalibrateMode = searchParams ? searchParams.get("calibrate") === "1" : false;
+
+  // Calibration mode gated to dev environment only
+  const isCalibrateMode =
+    process.env.NODE_ENV !== "production" && searchParams
+      ? searchParams.get("calibrate") === "1"
+      : false;
 
   const panTimerRef = useRef<NodeJS.Timeout | null>(null);
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
@@ -242,7 +247,7 @@ export function RoomScene({
         </div>
       )}
 
-      {/* Calibration Clicked Points Log HUD (Moved to Bottom-Left to keep Drawer on Right unobstructed) */}
+      {/* Calibration Clicked Points Log HUD */}
       {isCalibrateMode && calibratedPoints.length > 0 && (
         <div className="fixed bottom-6 left-6 z-50 w-80 bg-[#1B2A3D]/95 border border-[#3A4656] p-4 rounded-2xl shadow-2xl space-y-3 font-mono text-xs max-h-[50vh] overflow-y-auto">
           <div className="flex items-center justify-between border-b border-[#3A4656] pb-2">
