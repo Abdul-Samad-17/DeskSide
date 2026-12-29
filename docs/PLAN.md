@@ -23,7 +23,7 @@ The rules are in `AGENTS.md` (from `AGENTS_ADDITION.md`). In short: one step per
 | Vault | Encrypted in browser; vault password + recovery key |
 | AI | `records.ai_access` exists, default false, no UI yet. Vault has no server-side AI access |
 | Old data | None real. Old tables are dropped |
-| Environments | Current Supabase project = dev. A new prod project at launch. No Docker needed |
+| Environments | Current Supabase project = dev (`hnqvxzfdobpehssatqyl`), even though the CLI labels it `production`. A new prod project at launch. No Docker needed |
 | UI | Keep the current room art; redesign is Phase 2 |
 
 ## 3. Stack

@@ -28,12 +28,17 @@
 - `npm run build`: the sandboxed run first hit transient `EPERM` under `.next`; rerun with file access passed, TypeScript passed, and 18 static pages generated.
 - `git diff --check`: passed. Hosted GitHub Actions have not run because the branch has not been pushed.
 
-## S1.1 — Database (STOP B)
+## S1.1 — Database (STOP B passed)
 
-- Ran `supabase init`; it created `supabase/config.jsonc`, `supabase/README.md`, and `supabase/.gitignore`.
-- The repository's Supabase URL matches the project named `DeskSide`; the plan identifies the current project as dev.
-- `supabase link` could not complete because the CLI has no saved access token. It requires `supabase login`.
-- Attempted `supabase migration list --remote=hnqvxzfdobpehssatqyl`; the CLI could not connect because this network does not support the project's IPv6 database endpoint. The connected Supabase migration listing returned no recorded migrations.
-- Read-only database checks found all five legacy tables, the `update_updated_at_column()` function, and all five update triggers. RLS is enabled on each table. Row counts: `personal_info` 1; `professional_info` 0; `game_accounts` 0; `social_links` 0; `vault_items` 0. No foreign keys reference or are owned by these tables.
-- Added `supabase/migrations/20261229105425_drop_legacy_tables.sql` with `DROP TABLE ... RESTRICT`. No database repair or push was run.
-- `git diff --check` passed. Awaiting STOP B review and the migration-history repair decision.
+- Initialized Supabase CLI files and prepared `20261229105425_drop_legacy_tables.sql` with `DROP TABLE ... RESTRICT`.
+- Dev project ref is `hnqvxzfdobpehssatqyl`; the CLI labels the project `production`, but Abdul confirmed this ref is dev.
+- Before the user-run drop, row counts were: `personal_info` 1; `professional_info` 0; `game_accounts` 0; `social_links` 0; `vault_items` 0.
+- Abdul ran the `001` migration repair and pushed the drop migration. Abdul confirmed the old tables are gone. `npx supabase migration list --linked` then showed local and remote versions `001` and `20261229105425` matching.
+- STOP B passed. The drop itself was pushed by Abdul, not by Codex.
+
+## S1.2 — Schema migration
+
+- Added `supabase/migrations/20261229111524_create_phase1_schema_and_backfill_owners.sql`. Its prefix is byte-for-byte identical to `docs/reference/schema.sql` (`schema_prefix_exact=True`, reference 5538 bytes); it appends an idempotent `owners` insert for existing `auth.users`.
+- `npx supabase migration list --linked`: local and remote `001` and `20261229105425` matched.
+- `npx supabase db push --linked --dry-run`: exit 0; CLI reported `DRY RUN: migrations will *not* be pushed` and listed only `20261229111524_create_phase1_schema_and_backfill_owners.sql`.
+- No database SQL was applied by Codex. `git diff --check` passed.
