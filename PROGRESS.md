@@ -27,3 +27,13 @@
 - `npm test`: passed; 1 file, 2 tests.
 - `npm run build`: the sandboxed run first hit transient `EPERM` under `.next`; rerun with file access passed, TypeScript passed, and 18 static pages generated.
 - `git diff --check`: passed. Hosted GitHub Actions have not run because the branch has not been pushed.
+
+## S1.1 — Database (STOP B)
+
+- Ran `supabase init`; it created `supabase/config.jsonc`, `supabase/README.md`, and `supabase/.gitignore`.
+- The repository's Supabase URL matches the project named `DeskSide`; the plan identifies the current project as dev.
+- `supabase link` could not complete because the CLI has no saved access token. It requires `supabase login`.
+- Attempted `supabase migration list --remote=hnqvxzfdobpehssatqyl`; the CLI could not connect because this network does not support the project's IPv6 database endpoint. The connected Supabase migration listing returned no recorded migrations.
+- Read-only database checks found all five legacy tables, the `update_updated_at_column()` function, and all five update triggers. RLS is enabled on each table. Row counts: `personal_info` 1; `professional_info` 0; `game_accounts` 0; `social_links` 0; `vault_items` 0. No foreign keys reference or are owned by these tables.
+- Added `supabase/migrations/20261229105425_drop_legacy_tables.sql` with `DROP TABLE ... RESTRICT`. No database repair or push was run.
+- `git diff --check` passed. Awaiting STOP B review and the migration-history repair decision.
