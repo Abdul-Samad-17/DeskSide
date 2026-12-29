@@ -72,7 +72,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 ### S1 Database
 - **1.1** `supabase init`, `link` to dev. Migration 1 drops `personal_info, professional_info, game_accounts, social_links, vault_items`. **STOP B:** show the SQL and row counts; wait.
 - **1.2** Migration 2 = an exact copy of `reference/schema.sql`. Backfill `owners` for existing auth users. `db push`.
-- **1.3** Migration 3 = an exact copy of `reference/storage.sql`: private buckets `user-files` and `vault-files` (5 MB; `user-files`: pdf, png, jpeg, webp; `vault-files`: application/octet-stream). Then add, in migration 4, a limit of 20 files per user per bucket.
+- **1.3** Migration 3 = an exact copy of `reference/storage.sql`: private buckets `user-files` and `vault-files` (5 MB; `user-files`: pdf, png, jpeg, webp; `vault-files`: application/octet-stream). Migration 4 limits each user to 20 files per bucket. Migration 5 drops `ds_update` on `storage.objects`. Files are never moved or overwritten: the app uploads to a new random name with upsert off, then deletes the old one.
 - **1.4** `tests/rls`: create two users with the admin API; repeat for every table and both buckets: B cannot select, insert as A, update, delete or download A's data; anonymous gets nothing; direct keyring delete fails; `wipe_vault` fails without a fresh code. Delete test users afterwards. Refuse to run unless `ALLOW_DB_TESTS=dev`. Check: all pass.
 - **STOP R1:** Claude reviews migrations and RLS tests.
 

@@ -58,6 +58,7 @@ describe("Storage per-user bucket limit", () => {
     const { error: signInError } = await userClient.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken: "XXXX.DUMMY.TOKEN.XXXX" },
     });
     if (signInError) throw signInError;
   });
@@ -82,6 +83,54 @@ describe("Storage per-user bucket limit", () => {
       }
     } finally {
       const { error } = await admin.auth.admin.deleteUser(testUserId);
+      if (error) throw error;
+    }
+  });
+
+  it("rejects cross-bucket moves and overwrites with upsert", async () => {
+    if (!testUserId) throw new Error("The RLS test user was not created.");
+
+    const runId = randomUUID();
+    const sourcePath = `${testUserId}/immutable-${runId}.pdf`;
+    const destinationName = `moved-${runId}.bin`;
+    const sourceStorage = userClient.storage.from("user-files");
+    const { error: uploadError } = await sourceStorage.upload(
+      sourcePath,
+      Buffer.from("original object"),
+      { contentType: "application/pdf", upsert: false },
+    );
+    expect(uploadError).toBeNull();
+
+    try {
+      const { error: moveError } = await sourceStorage.move(
+        sourcePath,
+        `${testUserId}/${destinationName}`,
+        { destinationBucket: "vault-files" },
+      );
+      expect(moveError).not.toBeNull();
+
+      const { error: overwriteError } = await sourceStorage.upload(
+        sourcePath,
+        Buffer.from("replacement object"),
+        { contentType: "application/pdf", upsert: true },
+      );
+      expect(overwriteError).not.toBeNull();
+
+      const { data: original, error: downloadError } =
+        await sourceStorage.download(sourcePath);
+      expect(downloadError).toBeNull();
+      expect(original && (await original.text())).toBe("original object");
+
+      const { data: destinationFiles, error: destinationListError } =
+        await userClient.storage
+          .from("vault-files")
+          .list(testUserId, { limit: 100 });
+      expect(destinationListError).toBeNull();
+      expect(
+        destinationFiles?.some((file) => file.name === destinationName),
+      ).toBe(false);
+    } finally {
+      const { error } = await sourceStorage.remove([sourcePath]);
       if (error) throw error;
     }
   });
