@@ -42,3 +42,13 @@
 - `npx supabase migration list --linked`: local and remote `001` and `20261229105425` matched.
 - `npx supabase db push --linked --dry-run`: exit 0; CLI reported `DRY RUN: migrations will *not* be pushed` and listed only `20261229111524_create_phase1_schema_and_backfill_owners.sql`.
 - No database SQL was applied by Codex. `git diff --check` passed.
+- Abdul subsequently pushed the S1.2 migration and verified all five new tables have RLS enabled with no anonymous read access.
+
+## S1.3 — Storage
+
+- Created `supabase/migrations/20261229162226_create_private_storage_buckets_and_policies.sql` as an exact copy of `docs/reference/storage.sql`; SHA-256 comparison passed.
+- Added migration `20261229163119_enforce_storage_file_count_limit.sql`: a `SECURITY DEFINER` `BEFORE INSERT` trigger on `storage.objects`, restricted to the two private buckets. It takes a transaction advisory lock keyed by bucket and first path folder, counts existing objects, and rejects inserts at 20. Function execution is revoked from `PUBLIC`, `anon`, and `authenticated`.
+- Added `tests/rls/storageLimit.test.ts`. For both buckets it seeds 19 objects, fires two simultaneous uploads, expects one success and a total of 20, then checks a further upload is rejected. The test creates and removes its own user and files, and refuses to run unless `ALLOW_DB_TESTS=dev`. `test:rls` uses a separate Vitest config so default unit runs do not contact the database.
+- `npm run typecheck`: passed. `git diff --check`: passed. The RLS test was not run.
+- `npx supabase db push --linked --dry-run`: exit 0; CLI said no migrations would be applied and listed migrations `20261229162226_create_private_storage_buckets_and_policies.sql` and `20261229163119_enforce_storage_file_count_limit.sql`.
+- No SQL was pushed or applied by Codex. The dry-run does not validate execution of the trigger DDL; Supabase's roles guide permits triggers on `storage.objects`.
