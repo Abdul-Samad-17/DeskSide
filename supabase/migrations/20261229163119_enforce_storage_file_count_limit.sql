@@ -6,7 +6,7 @@ SET search_path = ''
 AS $function$
 DECLARE
   user_folder pg_catalog.text;
-  existing_count pg_catalog.bigint;
+  existing_count bigint;
 BEGIN
   IF NEW.bucket_id NOT IN ('user-files', 'vault-files') THEN
     RETURN NEW;
