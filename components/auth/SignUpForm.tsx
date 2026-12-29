@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, UserRoundPlus } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import {
+  ACCOUNT_PASSWORD_REQUIREMENT,
+  validateAccountPassword,
+} from "@/lib/auth/password-policy";
 import { GateScreenWrapper } from "@/components/auth/GateScreenWrapper";
 import {
   TurnstileWidget,
@@ -13,6 +17,12 @@ import {
 
 const fieldClassName =
   "w-full min-h-[46px] px-4 py-2.5 text-base bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#7B8490] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all disabled:opacity-60";
+const duplicateAccountCodes = new Set([
+  "email_exists",
+  "user_already_exists",
+  "identity_already_exists",
+  "email_conflict_identity_not_deletable",
+]);
 
 export function SignUpForm() {
   const router = useRouter();
@@ -26,14 +36,9 @@ export function SignUpForm() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (loading) return;
-    if (
-      !/[a-z]/.test(password) ||
-      !/[A-Z]/.test(password) ||
-      !/[0-9]/.test(password)
-    ) {
-      setError(
-        "Use at least 10 characters, including a lowercase letter, an uppercase letter, and a number.",
-      );
+    const passwordValidation = validateAccountPassword(password);
+    if (!passwordValidation.valid) {
+      setError(passwordValidation.message ?? ACCOUNT_PASSWORD_REQUIREMENT);
       return;
     }
     if (!captchaToken) {
@@ -47,11 +52,22 @@ export function SignUpForm() {
     try {
       const supabase = getSupabaseBrowserClient();
       // Keep every Supabase response on the same path to avoid revealing account status.
-      await supabase.auth.signUp({
+      const { error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: { captchaToken },
       });
+
+      const isDuplicateAccountError =
+        signUpError &&
+        (duplicateAccountCodes.has(signUpError.code ?? "") ||
+          signUpError.message.toLowerCase().includes("already registered"));
+      if (signUpError && !isDuplicateAccountError) {
+        setError(
+          "We couldn't complete sign-up or confirm delivery. Check your password and security check, then try again later.",
+        );
+        return;
+      }
 
       router.replace(`/verify?email=${encodeURIComponent(email.trim())}&sent=1`);
     } catch {
@@ -59,7 +75,6 @@ export function SignUpForm() {
     } finally {
       turnstileRef.current?.reset();
       setCaptchaToken(null);
-      setPassword("");
       setLoading(false);
     }
   };
@@ -125,7 +140,7 @@ export function SignUpForm() {
                 className={fieldClassName}
               />
               <p id="password-requirement" className="mt-1.5 text-xs text-[#B7B2A6]">
-                Use at least 10 characters, including lowercase and uppercase letters and a number.
+                {ACCOUNT_PASSWORD_REQUIREMENT}
               </p>
             </div>
 

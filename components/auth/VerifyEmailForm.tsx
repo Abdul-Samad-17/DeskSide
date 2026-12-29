@@ -13,6 +13,13 @@ import {
 
 const fieldClassName =
   "w-full min-h-[46px] px-4 py-2.5 text-base bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#7B8490] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all disabled:opacity-60";
+const nonEnumeratingResendCodes = new Set([
+  "email_exists",
+  "user_already_exists",
+  "identity_already_exists",
+  "user_not_found",
+  "email_not_confirmed",
+]);
 
 interface VerifyEmailFormProps {
   email: string;
@@ -85,14 +92,27 @@ export function VerifyEmailForm({
     setNotice("");
     try {
       const supabase = getSupabaseBrowserClient();
-      await supabase.auth.resend({
+      const { error: resendError } = await supabase.auth.resend({
         type: "signup",
         email,
         options: { captchaToken },
       });
-      setNotice("If a code can be sent to this address, it will arrive shortly.");
+
+      const isNonEnumeratingResendError =
+        resendError &&
+        (nonEnumeratingResendCodes.has(resendError.code ?? "") ||
+          resendError.message.toLowerCase().includes("already registered"));
+      if (resendError && !isNonEnumeratingResendError) {
+        setError(
+          "We couldn't confirm delivery. If a code can be sent, it may arrive shortly. Please try again later.",
+        );
+      } else {
+        setNotice("If a code can be sent to this address, it will arrive shortly.");
+      }
     } catch {
-      setNotice("If a code can be sent to this address, it will arrive shortly.");
+      setError(
+        "We couldn't confirm delivery. If a code can be sent, it may arrive shortly. Please try again later.",
+      );
     } finally {
       turnstileRef.current?.reset();
       setCaptchaToken(null);

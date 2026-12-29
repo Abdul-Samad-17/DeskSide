@@ -77,6 +77,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 - **STOP R1:** Claude reviews migrations and RLS tests.
 
 ### S2 Authentication
+- Account passwords must be at least 10 characters and include a lowercase letter, an uppercase letter, and a number, matching the Supabase project password setting. Use one shared validation helper in sign-up (2.2), password reset (2.4), and change password (5.1).
 - **2.1** Supabase clients and `proxy.ts` session refresh. Protect `(app)` routes there **and** in each server page.
 - **2.2** Sign-up with Turnstile → 6-digit code page → desk. Resend with cooldown.
 - **2.3** Sign-in; sign-out (this device) and sign-out everywhere.
