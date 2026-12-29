@@ -88,3 +88,5 @@
 - Successful `verifyOtp` sends the browser to `/desk`. Added `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to `.env.example`.
 - `npm.cmd run lint`: passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed; 1 file, 2 tests. `npm.cmd run build`: passed; `/sign-up` is static and `/verify` is dynamic. `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities.
 - The current unit suite does not include auth-flow tests; no real email sign-up was run during these checks.
+- Debugged a report of missing codes with dev-project auth logs: signup returned HTTP 422 because the password lacked lowercase, uppercase, and numeric characters; a later resend returned 200 but had no valid pending signup to deliver to. Added client-side validation matching the dev project's password policy so the form stays on `/sign-up` and explains the requirement.
+- After that fix, lint, typecheck, unit tests, and production build passed again; lint still reports only the two existing warnings.

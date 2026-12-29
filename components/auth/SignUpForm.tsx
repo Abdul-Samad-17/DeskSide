@@ -26,6 +26,16 @@ export function SignUpForm() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (loading) return;
+    if (
+      !/[a-z]/.test(password) ||
+      !/[A-Z]/.test(password) ||
+      !/[0-9]/.test(password)
+    ) {
+      setError(
+        "Use at least 10 characters, including a lowercase letter, an uppercase letter, and a number.",
+      );
+      return;
+    }
     if (!captchaToken) {
       setError("Complete the security check before continuing.");
       return;
@@ -104,7 +114,10 @@ export function SignUpForm() {
                 type="password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
                 required
                 minLength={10}
                 disabled={loading}
@@ -112,7 +125,7 @@ export function SignUpForm() {
                 className={fieldClassName}
               />
               <p id="password-requirement" className="mt-1.5 text-xs text-[#B7B2A6]">
-                Use at least 10 characters.
+                Use at least 10 characters, including lowercase and uppercase letters and a number.
               </p>
             </div>
 
