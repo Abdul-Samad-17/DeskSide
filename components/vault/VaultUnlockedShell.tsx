@@ -54,6 +54,7 @@ export function VaultUnlockedShell() {
 
       if (!res.ok) throw new Error("Failed to fetch vault items");
       const json = await res.json();
+      setError("");
 
       if (json.data && json.data.length > 0) {
         setItems(json.data);
@@ -76,8 +77,45 @@ export function VaultUnlockedShell() {
   };
 
   useEffect(() => {
-    fetchVaultItems();
-  }, []);
+    let active = true;
+
+    void fetch("/api/vault/get")
+      .then(async (res) => {
+        if (res.status === 403) {
+          router.push("/desk/vault");
+          return null;
+        }
+        if (!res.ok) throw new Error("Failed to fetch vault items");
+        return res.json();
+      })
+      .then((json) => {
+        if (!active || json === null) return;
+
+        setError("");
+        setItems(
+          json.data && json.data.length > 0
+            ? json.data
+            : [
+                {
+                  id: "default-cnic",
+                  item_key: "CNIC Number",
+                  value: "35202-1234567-1",
+                  notes: "National Identity Card Number",
+                },
+              ]
+        );
+      })
+      .catch(() => {
+        if (active) setError("Unable to load safe contents.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleStartAdd = () => {
     setEditingId(null);

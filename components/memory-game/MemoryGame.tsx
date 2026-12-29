@@ -16,9 +16,10 @@ export function MemoryGame() {
   const [isProcessing, setIsProcessing] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Initialize 16-card deck on mount
+  // The random deck must wait until after hydration so the server and client markup match.
   useEffect(() => {
-    setDeck(createInitialDeck());
+    const frame = requestAnimationFrame(() => setDeck(createInitialDeck()));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const handleCardClick = (clickedCard: MemoryCard) => {

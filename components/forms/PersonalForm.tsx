@@ -33,6 +33,7 @@ export function PersonalForm() {
       const res = await fetch("/api/personal");
       if (!res.ok) throw new Error("Failed to fetch");
       const json = await res.json();
+      setError("");
       if (json.data) {
         setData(json.data);
         setFullName(json.data.full_name || "");
@@ -54,7 +55,40 @@ export function PersonalForm() {
   };
 
   useEffect(() => {
-    fetchPersonalInfo();
+    let active = true;
+
+    void fetch("/api/personal")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((json) => {
+        if (!active) return;
+
+        setError("");
+        if (json.data) {
+          setData(json.data);
+          setFullName(json.data.full_name || "");
+          setEmailsInput((json.data.emails || []).join(", "));
+          setPhonesInput((json.data.phone_numbers || []).join(", "));
+          setAddress(json.data.address || "");
+        } else {
+          setFullName("Abdul Samad");
+          setEmailsInput("abdulsammadsardar17@gmail.com, abdul.samad.work@gmail.com");
+          setPhonesInput("+92 300 1234567");
+          setAddress("");
+        }
+      })
+      .catch(() => {
+        if (active) setError("Unable to load personal details.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {

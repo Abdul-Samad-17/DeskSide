@@ -39,6 +39,7 @@ export function ProfessionalForm() {
       const res = await fetch("/api/professional");
       if (!res.ok) throw new Error("Failed to fetch");
       const json = await res.json();
+      setError("");
       if (json.data) {
         setData(json.data);
         setLinkedinUrl(json.data.linkedin_url || "");
@@ -62,7 +63,42 @@ export function ProfessionalForm() {
   };
 
   useEffect(() => {
-    fetchProfessionalInfo();
+    let active = true;
+
+    void fetch("/api/professional")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((json) => {
+        if (!active) return;
+
+        setError("");
+        if (json.data) {
+          setData(json.data);
+          setLinkedinUrl(json.data.linkedin_url || "");
+          setGithubUrl(json.data.github_url || "");
+          setPortfolioUrl(json.data.portfolio_url || "");
+          setCvFileUrl(json.data.cv_file_url || "");
+          setProfilePhotoUrl(json.data.profile_photo_url || "");
+        } else {
+          setLinkedinUrl("https://linkedin.com/in/abdul-samad-17");
+          setGithubUrl("https://github.com/Abdul-Samad-17");
+          setPortfolioUrl("https://abdulsamad.dev");
+          setCvFileUrl("Abdul_Samad_CV_2026.pdf");
+          setProfilePhotoUrl("");
+        }
+      })
+      .catch(() => {
+        if (active) setError("Unable to load professional details.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleFileUpload = async (

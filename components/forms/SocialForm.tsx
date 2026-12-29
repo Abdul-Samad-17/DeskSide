@@ -31,6 +31,7 @@ export function SocialForm() {
       const res = await fetch("/api/social");
       if (!res.ok) throw new Error("Failed to fetch");
       const json = await res.json();
+      setError("");
       if (json.data && json.data.length > 0) {
         setLinks(json.data);
       } else {
@@ -61,7 +62,49 @@ export function SocialForm() {
   };
 
   useEffect(() => {
-    fetchSocialLinks();
+    let active = true;
+
+    void fetch("/api/social")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((json) => {
+        if (!active) return;
+
+        setError("");
+        setLinks(
+          json.data && json.data.length > 0
+            ? json.data
+            : [
+                {
+                  id: "default-ig",
+                  platform: "Instagram",
+                  url_or_handle: "https://instagram.com/abdulsamad.17",
+                },
+                {
+                  id: "default-fb",
+                  platform: "Facebook",
+                  url_or_handle: "https://facebook.com/abdulsamad.official",
+                },
+                {
+                  id: "default-sc",
+                  platform: "Snapchat",
+                  url_or_handle: "abdulsamad_17",
+                },
+              ]
+        );
+      })
+      .catch(() => {
+        if (active) setError("Unable to load social links.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleStartAdd = () => {

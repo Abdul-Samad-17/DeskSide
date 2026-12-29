@@ -15,3 +15,15 @@
 - Check: `npm.cmd run build` passed; Turbopack compiled, TypeScript passed, and 18 static pages generated.
 - Audit: `npm.cmd audit --omit=dev` returned exit 1 with 2 high findings: `nanoid <3.3.18` (GHSA-2v37-7h3g-55p8) and `source-map-js 1.0.0–1.2.1` (GHSA-68fv-2mgg-jv7q).
 - Whitespace check: `git diff --check` passed.
+## S0.3 — Tests and CI
+
+- Added Vitest `5.1.2`, Playwright Test `1.66.1`, and updated the existing `@types/node` package to `22.20.8` to meet Vitest's Node 22 peer requirement. Added `typecheck`, `test`, `test:rls`, and `test:e2e` scripts plus a Vitest config that includes `tests/` and future `features/` tests.
+- Added two unit tests for the memory-game deck and mismatch behavior.
+- Fixed the six `react-hooks/set-state-in-effect` errors by initializing the random deck after hydration with `requestAnimationFrame` and applying fetched data only from async response callbacks; no lint rules were disabled.
+- Added `.github/workflows/ci.yml` for lint, typecheck, unit tests, and build, with dummy public environment values.
+- `npm ci --no-audit --fetch-retries=0 --fetch-timeout=30000`: passed; added 409 packages.
+- `npm run lint`: passed with 0 errors and 2 existing unused-variable warnings (`isDesktop` in `DeskShell.tsx`, `Image` in `RoomScene.tsx`).
+- `npm run typecheck`: passed.
+- `npm test`: passed; 1 file, 2 tests.
+- `npm run build`: the sandboxed run first hit transient `EPERM` under `.next`; rerun with file access passed, TypeScript passed, and 18 static pages generated.
+- `git diff --check`: passed. Hosted GitHub Actions have not run because the branch has not been pushed.

@@ -37,6 +37,7 @@ export function GamingForm() {
       const res = await fetch("/api/gaming");
       if (!res.ok) throw new Error("Failed to fetch");
       const json = await res.json();
+      setError("");
       if (json.data && json.data.length > 0) {
         setGames(json.data);
       } else {
@@ -60,7 +61,42 @@ export function GamingForm() {
   };
 
   useEffect(() => {
-    fetchGames();
+    let active = true;
+
+    void fetch("/api/gaming")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((json) => {
+        if (!active) return;
+
+        setError("");
+        setGames(
+          json.data && json.data.length > 0
+            ? json.data
+            : [
+                {
+                  id: "default-pubg",
+                  game_name: "PUBG Mobile",
+                  character_id: "5129847302",
+                  in_game_name: "DeskSideRider",
+                  server_region: "Asia / Pakistan",
+                  notes: "Main gaming account",
+                },
+              ]
+        );
+      })
+      .catch(() => {
+        if (active) setError("Unable to load gaming accounts.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleStartAdd = () => {
