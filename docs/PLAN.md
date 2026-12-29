@@ -114,6 +114,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 - **5.5** Optional per-device "privacy screen" toggle that shows the memory game before the desk. It is cosmetic; label it so. Remove the hidden bypass and `?calibrate=1` tool.
 
 ### S6 Hardening
+- **6.0** Enforce race-safe per-user limits of 200 `records`, 200 `vault_items`, and 100 `files` rows. Add tests, including concurrent inserts near each limit.
 - **6.1** Headers: CSP with nonce (allow Supabase, Turnstile, `'wasm-unsafe-eval'`), `frame-ancestors 'none'`, HSTS, `nosniff`, strict referrer. No third-party analytics on vault pages. Check: no CSP errors in any flow.
 - **6.2** Privacy and terms pages in plain language: what is stored, where, deletion, contact. Mark as drafts for Abdul to review.
 - **6.3** `docs/THREAT_MODEL.md`, `docs/ARCHITECTURE.md`, real README with setup, screenshots and AI-assistance disclosure.
@@ -131,6 +132,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 
 ## 8. Launch gate (before the public link accepts sign-ups)
 - [ ] All tests pass; Claude's review is done.
+- [ ] Race-safe per-user limits of 200 records, 200 vault items, and 100 file rows are enforced and tested.
 - [ ] Separate prod Supabase project; migrations applied; SMTP, Turnstile, Google configured.
 - [ ] Own domain for email and site (strongly advised).
 - [ ] Privacy and terms reviewed; contact address works.

@@ -1,24 +1,39 @@
-import { createClient } from "@supabase/supabase-js";
+import "server-only";
 
-/**
- * Server-only Supabase client initialized with the Service Role Key.
- * Bypasses RLS by design for server-side API routes & Server Actions after authentication checks.
- * NEVER import this file into client-side components ("use client").
- */
-export function getSupabaseServerClient() {
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+export async function getSupabaseAuthServerClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    throw new Error(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment variables."
-    );
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error("Supabase URL and publishable key are required.");
   }
 
-  return createClient(supabaseUrl, serviceRoleKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
+  const cookieStore = await cookies();
+  return createServerClient(supabaseUrl, publishableKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Server Components cannot write cookies; Proxy refreshes them.
+        }
+      },
     },
   });
+}
+
+export async function requireAuthenticatedUser() {
+  const supabase = await getSupabaseAuthServerClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) redirect("/unlock");
+  return claims;
 }

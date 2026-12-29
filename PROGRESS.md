@@ -62,4 +62,15 @@
 - Checks B and anonymous access against all five tables and both buckets. Each denied B or anonymous attempt is followed by an admin-client check that A's rows and bucket objects still match the expected state. B's table inserts must fail with PostgreSQL permission code `42501`.
 - Checks A can read and update their own rows and can upload a new random Storage name before deleting the old object. Checks B cannot update, delete, or download A's bucket objects; checks direct keyring deletion fails.
 - Checks `wipe_vault` fails after password sign-in. For the positive case, obtains an OTP with admin `generateLink`, verifies it with `verifyOtp` and the dummy CAPTCHA token, asserts the access token's `amr` includes `otp`, then checks the wipe removed A's vault rows.
-- `npm.cmd run typecheck`: passed. The RLS suite was not run; Abdul will run it for STOP R1 review.
+- `npm.cmd run typecheck`: passed. The RLS suite was not run by Codex.
+- STOP R1 passed (Abdul).
+
+## S2.1 — Supabase SSR clients and route protection
+
+- Read the installed Next.js 16.5.2 Proxy, authentication, and async cookies guides, and the current Supabase SSR guide. Added `@supabase/ssr` 0.12.7 and `server-only` 0.0.1. Pinned `@supabase/supabase-js` 2.121.0 to satisfy the SSR package's `^2.114.0` peer requirement.
+- Added cookie-backed browser and server clients using `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus Proxy session refresh and claim checks with `getClaims()`. No Supabase `auth.getSession()` calls are used for server authorization.
+- Protected `/desk`, `/desk/vault`, and `/desk/vault/unlocked` in the root `proxy.ts` and again in each server page with `getClaims()`. Split the vault entrance into a guarded server page and its existing client UI.
+- Kept the old API behavior for S2.7: its service-role client moved to `lib/supabase/legacy-server.ts`, is marked `server-only`, and the legacy route handlers still use it. Added the new public and server-only variable names to `.env.example`; legacy names remain for S2.7.
+- Added S6.0 to the plan and its launch gate: race-safe per-user caps of 200 records, 200 vault items, and 100 file rows, with tests. This step is not implemented.
+- `npm.cmd run lint`: passed with 0 errors and 2 existing unused-variable warnings (`isDesktop` and `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed; 1 file, 2 tests. `npm.cmd run build`: passed; Next 16.5.2 compiled and generated 18 static pages. The build reports the three protected `/desk` routes as dynamic.
+- `git diff --check`: passed. npm install reported 12 audit findings (8 moderate, 3 high, 1 critical); no audit remediation was part of S2.1.

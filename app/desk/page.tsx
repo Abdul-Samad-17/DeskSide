@@ -1,10 +1,8 @@
-import { getSession } from "@/lib/session";
-import { redirect } from "next/navigation";
 import { DeskShell } from "@/components/desk/DeskShell";
+import { requireAuthenticatedUser } from "@/lib/supabase/server";
 
 export default async function DeskPage() {
-  const session = await getSession();
-  if (!session) redirect("/unlock");
+  await requireAuthenticatedUser();
 
   return <DeskShell />;
 }
