@@ -54,3 +54,12 @@
 - `npm run typecheck`: passed. `git diff --check`: passed. The RLS test was not run.
 - `npx supabase db push --linked --dry-run`: exit 0; CLI reported `DRY RUN: migrations will *not* be pushed` and listed migrations `20261229162226_create_private_storage_buckets_and_policies.sql`, `20261229163119_enforce_storage_file_count_limit.sql`, and `20261229164143_drop_storage_update_policy.sql`.
 - No SQL was pushed or applied by Codex. The dry-run does not validate execution of the trigger DDL; Supabase's roles guide permits triggers on `storage.objects`.
+- Abdul reports S1.3 passed: all three storage migrations are applied, the three storage RLS tests pass, and the bigint type fix was committed as `914005d`.
+
+## S1.4 — RLS isolation (STOP R1)
+
+- Added `tests/rls/isolation.test.ts`. It creates users A and B through the admin API, signs in with the requested dummy CAPTCHA token, seeds A's owner, record, file metadata, keyring, vault item, and one object in each private bucket, then cleans up both users and their Storage objects.
+- Checks B and anonymous access against all five tables and both buckets. Each denied B or anonymous attempt is followed by an admin-client check that A's rows and bucket objects still match the expected state. B's table inserts must fail with PostgreSQL permission code `42501`.
+- Checks A can read and update their own rows and can upload a new random Storage name before deleting the old object. Checks B cannot update, delete, or download A's bucket objects; checks direct keyring deletion fails.
+- Checks `wipe_vault` fails after password sign-in. For the positive case, obtains an OTP with admin `generateLink`, verifies it with `verifyOtp` and the dummy CAPTCHA token, asserts the access token's `amr` includes `otp`, then checks the wipe removed A's vault rows.
+- `npm.cmd run typecheck`: passed. The RLS suite was not run; Abdul will run it for STOP R1 review.
