@@ -117,3 +117,4 @@ Whenever you adopt one of these tools/repos for real, add a line here noting:
 **which repo, which commit/version you started from, and the date** — so if
 something breaks after an upstream update, you have a record of what
 "working" looked like before.
+git remote set-url origin https://github.com/Abdul-Samad-17/FlyRank-Internship.git
