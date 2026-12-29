@@ -74,3 +74,17 @@
 - Added S6.0 to the plan and its launch gate: race-safe per-user caps of 200 records, 200 vault items, and 100 file rows, with tests. This step is not implemented.
 - `npm.cmd run lint`: passed with 0 errors and 2 existing unused-variable warnings (`isDesktop` and `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed; 1 file, 2 tests. `npm.cmd run build`: passed; Next 16.5.2 compiled and generated 18 static pages. The build reports the three protected `/desk` routes as dynamic.
 - `git diff --check`: passed. npm install reported 12 audit findings (8 moderate, 3 high, 1 critical); no audit remediation was part of S2.1.
+
+## Dependency audit remediation
+
+- Ran `npm audit fix` without `--force`; only `package-lock.json` changed. The approved lockfile includes `minimatch` 11, which satisfies `typescript-estree`'s `^11.0.1` range and is used by lint tooling.
+- `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities.
+- Committed separately as `4113e87 chore: fix dev dependency audit findings`.
+
+## S2.2 — Sign-up and email verification
+
+- Added `/sign-up` with a 10-character minimum password and a Cloudflare Turnstile widget loaded from Cloudflare using `next/script`; no dependency was added. Signup sends its current CAPTCHA token and resets the widget after use.
+- Added `/verify` with a six-digit email code form. Resend uses `type: "signup"`, requires a fresh CAPTCHA token, resets the widget after each attempt, and enforces a 60-second cooldown. Signup and resend keep account-status responses out of their messages.
+- Successful `verifyOtp` sends the browser to `/desk`. Added `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to `.env.example`.
+- `npm.cmd run lint`: passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed; 1 file, 2 tests. `npm.cmd run build`: passed; `/sign-up` is static and `/verify` is dynamic. `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities.
+- The current unit suite does not include auth-flow tests; no real email sign-up was run during these checks.
