@@ -15,7 +15,10 @@ export function getSafeNextPath(
 
   try {
     const target = new URL(next, REDIRECT_CHECK_ORIGIN);
-    if (target.origin !== REDIRECT_CHECK_ORIGIN) {
+    if (
+      target.origin !== REDIRECT_CHECK_ORIGIN ||
+      target.pathname.startsWith("//")
+    ) {
       return DEFAULT_POST_AUTH_PATH;
     }
 

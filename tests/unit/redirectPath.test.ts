@@ -17,6 +17,9 @@ describe("OAuth next redirect", () => {
     "desk",
     "//outside.example",
     "///outside.example",
+    "/..//evil.com",
+    "/.//evil.com",
+    "/%2e%2e//evil.com",
     "https://outside.example/path",
     "/\\outside.example",
   ])("defaults unsafe next value %s to /desk", (next) => {

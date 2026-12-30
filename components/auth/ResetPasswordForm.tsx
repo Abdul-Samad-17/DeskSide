@@ -92,7 +92,7 @@ export function ResetPasswordForm() {
 
       startCodeStep(normalizedEmail);
     } catch {
-      startCodeStep(normalizedEmail);
+      setError("We couldn't submit the reset request. Check your connection and try again.");
     } finally {
       turnstileRef.current?.reset();
       setCaptchaToken(null);
