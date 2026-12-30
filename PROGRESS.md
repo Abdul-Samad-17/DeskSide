@@ -129,3 +129,8 @@
 - Removed the shared-password login, its session, rate limiter, server-side vault encryption, legacy admin client, old data and vault API routes, hidden bypass, and the old vault screens.
 - Desk forms and the vault page show a "being rebuilt" state until S3 and S4. The earlier form UI is in Git history at a348282.
 - Removed bcryptjs, @types/bcryptjs, jose and dotenv.
+
+## S2.8 — End-to-end sign-in tests (prepared by Claude)
+- Seven Playwright tests in tests/e2e: signed-out redirect, sign-up with code, wrong password, unconfirmed account, local sign-out, sign-out everywhere, password reset.
+- They use admin-generated codes and never send email. Run manually against dev with ALLOW_DB_TESTS=dev; not part of CI.
+- Passed against a local stand-in for Supabase; run against the dev project before STOP C.
