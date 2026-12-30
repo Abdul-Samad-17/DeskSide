@@ -85,7 +85,7 @@ test("password reset replaces the old password", async ({ page, confirmedAccount
   await page.goto("/reset");
   await page.getByLabel("Email address").fill(confirmedAccount.email);
   await tokenReady(page);
-  await page.getByRole("button", { name: "Send reset code" }).click();
+  await page.getByRole("button", { name: "Send reset code" }).click(); await expect(page.getByRole("heading", { name: "Enter your reset code" })).toBeVisible();
   await page.getByLabel("Six-digit code").fill(code);
   await page.getByRole("button", { name: "Verify code" }).click();
   await page.getByLabel("New password", { exact: true }).fill(newPassword);
