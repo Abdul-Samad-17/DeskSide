@@ -20,9 +20,7 @@ export function DeskShell() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
-  const [windowWidth, setWindowWidth] = useState<number>(
-    typeof window !== "undefined" ? window.innerWidth : 1200
-  );
+  const [windowWidth, setWindowWidth] = useState<number>(1200);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
