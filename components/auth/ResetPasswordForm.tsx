@@ -79,6 +79,11 @@ export function ResetPasswordForm() {
           captchaToken,
         });
 
+      if (requestError?.code === "captcha_failed") {
+        setError("The security check failed. Complete it again and try.");
+        return;
+      }
+
       if (requestError) {
         // Normalize all returned auth errors to avoid exposing account status.
         startCodeStep(normalizedEmail);
@@ -87,7 +92,7 @@ export function ResetPasswordForm() {
 
       startCodeStep(normalizedEmail);
     } catch {
-      setError("We couldn't submit the reset request. Check your connection and try again.");
+      startCodeStep(normalizedEmail);
     } finally {
       turnstileRef.current?.reset();
       setCaptchaToken(null);
@@ -139,12 +144,13 @@ export function ResetPasswordForm() {
       const { error: resendError } =
         await supabase.auth.resetPasswordForEmail(email, { captchaToken });
 
-      if (resendError) {
-        // The same neutral response is used for every account status and delivery error.
-        setNotice(neutralResetNotice);
-      } else {
-        setNotice(neutralResetNotice);
+      if (resendError?.code === "captcha_failed") {
+        setError("The security check failed. Complete it again and try.");
+        return;
       }
+
+      // The same neutral response is used for every other account status or delivery error.
+      setNotice(neutralResetNotice);
       setResendSeconds(60);
     } catch {
       setNotice(neutralResetNotice);
