@@ -47,16 +47,11 @@ export function SignInForm() {
       }
 
       if (signInError) {
-        if (signInError.code === "captcha_failed") {
-          setError("The security check failed. Complete it again and try.");
-        } else if (
-          signInError.code === "over_request_rate_limit" ||
-          signInError.code === "over_email_send_rate_limit"
-        ) {
-          setError("Too many attempts. Wait a moment, then try again.");
-        } else {
-          setError("Email or password is incorrect.");
-        }
+        setError(
+          signInError.code === "invalid_credentials"
+            ? "Email or password is incorrect"
+            : "We couldn't sign you in right now. Please try again.",
+        );
         return;
       }
 
@@ -162,6 +157,12 @@ export function SignInForm() {
               )}
             </button>
           </form>
+
+          <p className="text-center text-sm text-[#B7B2A6]">
+            <Link href="/reset" className="text-[#F2B84B] hover:underline">
+              Forgot password?
+            </Link>
+          </p>
 
           <p className="text-center text-sm text-[#B7B2A6]">
             New to DeskSide?{" "}
