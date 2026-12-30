@@ -54,7 +54,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     request.nextUrl.pathname.startsWith("/desk/");
 
   if (isDeskRoute && (error || !claims?.sub)) {
-    const redirectResponse = NextResponse.redirect(new URL("/unlock", request.url));
+    const redirectResponse = NextResponse.redirect(new URL("/sign-in", request.url));
     copySessionCookiesAndHeaders(supabaseResponse, redirectResponse);
     return redirectResponse;
   }

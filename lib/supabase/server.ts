@@ -34,6 +34,6 @@ export async function requireAuthenticatedUser() {
   const supabase = await getSupabaseAuthServerClient();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (error || !claims?.sub) redirect("/unlock");
+  if (error || !claims?.sub) redirect("/sign-in");
   return claims;
 }

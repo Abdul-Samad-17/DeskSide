@@ -91,3 +91,12 @@
 - Debugged a report of missing codes with dev-project auth logs: signup returned HTTP 422 because the password lacked lowercase, uppercase, and numeric characters; a later resend returned 200 but had no valid pending signup to deliver to. Added client-side validation matching the dev project's password policy so the form stays on `/sign-up` and explains the requirement.
 - After that fix, lint, typecheck, unit tests, and production build passed again; lint still reports only the two existing warnings.
 - S2.2 review follow-up: signup and resend now inspect Supabase's returned `error`, keep delivery failures on the current page with generic messages, and route known duplicate-account responses through the same neutral verification path. Added the shared `validateAccountPassword` helper and unit coverage; `npm.cmd run lint` passed with 2 existing warnings, `npm.cmd run typecheck` passed, and `npm.cmd test` passed (2 files, 7 tests).
+
+## S2.3 — Sign-in and session sign-out
+
+- Added `/sign-in` with email, password, and Turnstile. Sign-in uses the browser Supabase client; wrong email and password share one message, unconfirmed users go to `/verify`, and successful sign-in goes to `/desk`.
+- Added explicit local and global sign-out actions to the desk. They call Supabase with `scope: "local"` and `scope: "global"` respectively, then return to `/sign-in`.
+- Protected-route redirects in both Proxy and server page guards now go to `/sign-in`. The memory challenge's completion and bypass navigation also go to `/sign-in`.
+- Added an AGENTS.md rule requiring explicit user approval before acting on a CLI dependency-upgrade reminder.
+- `npm.cmd run lint`: passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed (2 files, 7 tests). `npm.cmd run build`: passed and includes `/sign-in`. `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities. `git diff --check`: passed.
+- Live account sign-in and multi-session sign-out were not exercised in an automated test; use the manual steps reported with this commit.

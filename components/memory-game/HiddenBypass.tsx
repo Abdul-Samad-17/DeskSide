@@ -38,7 +38,7 @@ export function HiddenBypass() {
     // Trigger secret bypass redirect if 3 to 5 rapid clicks detected
     if (validClicks >= 3 && validClicks <= 5) {
       clickTimestampsRef.current = [];
-      router.push("/unlock");
+      router.push("/sign-in");
     }
   };
 

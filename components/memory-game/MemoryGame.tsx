@@ -55,7 +55,7 @@ export function MemoryGame() {
             // Check win condition: all cards matched
             if (nextDeck.every((c) => c.isMatched)) {
               setTimeout(() => {
-                router.push("/unlock");
+                router.push("/sign-in");
               }, 400);
             }
 
