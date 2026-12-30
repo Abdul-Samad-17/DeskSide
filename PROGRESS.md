@@ -110,3 +110,10 @@
 - `npm.cmd run lint`: passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed (2 files, 7 tests). `npm.cmd run build`: passed; `/reset` is static. `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities. `git diff --check`: passed (Git noted its normal LF-to-CRLF conversion for `SignInForm.tsx`).
 - Live reset email delivery, recovery-code verification, password change, and cross-session sign-out were not exercised; use the manual steps reported with this commit.
 - S2.4 review fix: a returned `captcha_failed` on the initial request stays on the email step; on resend it stays on the code step. Both show the same security-check message. All other reset-request responses remain neutral. `npm.cmd run lint` passed with the same 2 existing warnings, `npm.cmd run typecheck` passed, and `git diff --check` passed.
+
+## S2.5 — Google OAuth
+
+- Added “Continue with Google” to `/sign-in` and `/sign-up` using the `@supabase/ssr` browser client and `signInWithOAuth`. The callback route exchanges the PKCE code using the server client and redirects to the validated same-site `next` path, defaulting to `/desk`.
+- Added a generic sign-in message for cancelled or failed OAuth flows. Provider error details are not displayed. Added `getSafeNextPath` unit coverage for valid local paths, protocol-relative paths, backslashes, full URLs, and missing values.
+- `npm.cmd run lint`: passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed (3 files, 18 tests). `npm.cmd run build`: passed; `/auth/callback` and `/sign-in` are dynamic routes. `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities. `git diff --check`: passed.
+- The first build attempt hit a Windows `EPERM` while creating a `.next` directory; retrying with the workspace write permission passed. Google provider login/cancellation were not exercised live and require the Google provider and redirect allowlist to be configured.

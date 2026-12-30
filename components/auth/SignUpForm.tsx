@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, UserRoundPlus } from "lucide-react";
+import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import {
   ACCOUNT_PASSWORD_REQUIREMENT,
@@ -175,6 +176,13 @@ export function SignUpForm() {
               )}
             </button>
           </form>
+
+          <div className="flex items-center gap-3 text-xs text-[#7B8490]" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#3A4656]" />
+            <span>or</span>
+            <span className="h-px flex-1 bg-[#3A4656]" />
+          </div>
+          <GoogleOAuthButton disabled={loading} />
 
           <p className="text-center text-sm text-[#B7B2A6]">
             Already started?{" "}

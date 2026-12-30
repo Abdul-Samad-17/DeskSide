@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, LogIn } from "lucide-react";
+import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { GateScreenWrapper } from "@/components/auth/GateScreenWrapper";
 import {
@@ -14,14 +15,20 @@ import {
 const fieldClassName =
   "w-full min-h-[46px] px-4 py-2.5 text-base bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#7B8490] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all disabled:opacity-60";
 
-export function SignInForm() {
+interface SignInFormProps {
+  oauthError?: boolean;
+}
+
+export function SignInForm({ oauthError = false }: SignInFormProps) {
   const router = useRouter();
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    oauthError ? "We couldn't complete sign-in. Please try again." : "",
+  );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -157,6 +164,13 @@ export function SignInForm() {
               )}
             </button>
           </form>
+
+          <div className="flex items-center gap-3 text-xs text-[#7B8490]" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#3A4656]" />
+            <span>or</span>
+            <span className="h-px flex-1 bg-[#3A4656]" />
+          </div>
+          <GoogleOAuthButton disabled={loading} />
 
           <p className="text-center text-sm text-[#B7B2A6]">
             <Link href="/reset" className="text-[#F2B84B] hover:underline">
