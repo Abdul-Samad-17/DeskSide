@@ -43,6 +43,7 @@ export function GoogleOAuthButton({
       type="button"
       onClick={handleContinueWithGoogle}
       disabled={disabled || loading}
+      aria-busy={loading}
       className="w-full min-h-[46px] px-5 py-3 rounded-xl border border-[#3A4656] bg-[#0F1A28] hover:border-[#F2B84B] text-[#EDEAE2] font-semibold text-sm transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {loading ? (

@@ -82,7 +82,11 @@ export function PasswordGateCard({
           </div>
 
           {/* Form Area */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+            aria-busy={loading}
+          >
             <div>
               <label
                 htmlFor="passwordInput"
@@ -98,7 +102,7 @@ export function PasswordGateCard({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   required
-                  autoFocus
+                  disabled={loading}
                   autoComplete="current-password"
                   className="w-full min-h-[46px] pl-4 pr-12 py-2.5 text-base font-mono bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#3A4656] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all"
                 />
@@ -119,7 +123,10 @@ export function PasswordGateCard({
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-red-950/50 border border-red-800/60 text-red-200 text-xs font-medium text-center animate-in fade-in duration-200">
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-red-950/50 border border-red-800/60 text-red-200 text-xs font-medium text-center animate-in fade-in duration-200"
+              >
                 {error}
               </div>
             )}

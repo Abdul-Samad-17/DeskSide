@@ -27,6 +27,11 @@ type BusyAction = "request" | "verify" | "resend" | "update" | "signout" | "";
 export function ResetPasswordForm() {
   const router = useRouter();
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const codeInputRef = useRef<HTMLInputElement>(null);
+  const newPasswordInputRef = useRef<HTMLInputElement>(null);
+  const signOutButtonRef = useRef<HTMLButtonElement>(null);
+  const previousStepRef = useRef<ResetStep | null>(null);
   const [step, setStep] = useState<ResetStep>("request");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -45,6 +50,22 @@ export function ResetPasswordForm() {
     }, 1000);
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
+
+  useEffect(() => {
+    const previousStep = previousStepRef.current;
+    previousStepRef.current = step;
+    if (previousStep !== null && previousStep !== step) {
+      if (step === "request") emailInputRef.current?.focus();
+      if (step === "code") codeInputRef.current?.focus();
+      if (step === "password") newPasswordInputRef.current?.focus();
+    }
+  }, [step]);
+
+  useEffect(() => {
+    if (step === "signout" && busyAction === "" && error) {
+      signOutButtonRef.current?.focus();
+    }
+  }, [busyAction, error, step]);
 
   const startCodeStep = (nextEmail: string) => {
     setEmail(nextEmail);
@@ -265,7 +286,11 @@ export function ResetPasswordForm() {
           </div>
 
           {step === "request" ? (
-            <form onSubmit={handleRequestCode} className="space-y-4">
+              <form
+                onSubmit={handleRequestCode}
+                className="space-y-4"
+                aria-busy={busyAction !== ""}
+              >
               <div>
                 <label
                   htmlFor="reset-email"
@@ -274,6 +299,7 @@ export function ResetPasswordForm() {
                   Email address
                 </label>
                 <input
+                  ref={emailInputRef}
                   id="reset-email"
                   name="email"
                   type="email"
@@ -312,7 +338,11 @@ export function ResetPasswordForm() {
 
           {step === "code" ? (
             <div className="space-y-4">
-              <form onSubmit={handleVerifyCode} className="space-y-4">
+              <form
+                onSubmit={handleVerifyCode}
+                className="space-y-4"
+                aria-busy={busyAction !== ""}
+              >
                 <div>
                   <label
                     htmlFor="reset-code"
@@ -321,6 +351,7 @@ export function ResetPasswordForm() {
                     Six-digit code
                   </label>
                   <input
+                    ref={codeInputRef}
                     id="reset-code"
                     name="code"
                     type="text"
@@ -391,7 +422,11 @@ export function ResetPasswordForm() {
           ) : null}
 
           {step === "password" ? (
-            <form onSubmit={handleSetPassword} className="space-y-4">
+            <form
+              onSubmit={handleSetPassword}
+              className="space-y-4"
+              aria-busy={busyAction !== ""}
+            >
               <div>
                 <label
                   htmlFor="reset-new-password"
@@ -400,6 +435,7 @@ export function ResetPasswordForm() {
                   New password
                 </label>
                 <input
+                  ref={newPasswordInputRef}
                   id="reset-new-password"
                   name="new-password"
                   type="password"
@@ -408,9 +444,15 @@ export function ResetPasswordForm() {
                   onChange={(event) => setNewPassword(event.target.value)}
                   required
                   disabled={busyAction !== ""}
+                  aria-describedby="reset-password-requirement"
                   className={fieldClassName}
                 />
-                <p className="mt-2 text-xs text-[#B7B2A6]">{ACCOUNT_PASSWORD_REQUIREMENT}</p>
+                <p
+                  id="reset-password-requirement"
+                  className="mt-2 text-xs text-[#B7B2A6]"
+                >
+                  {ACCOUNT_PASSWORD_REQUIREMENT}
+                </p>
               </div>
               <div>
                 <label
@@ -449,6 +491,7 @@ export function ResetPasswordForm() {
             <div className="space-y-4">
               {error ? <p role="alert" className="text-sm text-red-200">{error}</p> : null}
               <button
+                ref={signOutButtonRef}
                 type="button"
                 onClick={signOutOtherSessions}
                 disabled={busyAction !== ""}

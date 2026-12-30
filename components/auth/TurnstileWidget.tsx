@@ -100,7 +100,7 @@ export const TurnstileWidget = forwardRef<
             onReady={renderWidget}
             onError={handleScriptError}
           />
-          <div ref={containerRef} aria-label="Security check" />
+          <div ref={containerRef} role="group" aria-label="Security check" />
         </>
       ) : (
         <p role="alert" className="text-xs text-red-200">

@@ -96,7 +96,11 @@ export function SignUpForm() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+            aria-busy={loading}
+          >
             <div>
               <label
                 htmlFor="signup-email"

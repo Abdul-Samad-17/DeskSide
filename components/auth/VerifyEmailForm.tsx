@@ -169,7 +169,11 @@ export function VerifyEmailForm({
             />
           </div>
 
-          <form onSubmit={handleVerify} className="space-y-4">
+          <form
+            onSubmit={handleVerify}
+            className="space-y-4"
+            aria-busy={loading}
+          >
             <div>
               <label
                 htmlFor="verify-code"
