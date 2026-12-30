@@ -124,3 +124,8 @@
 - Reviewed `/sign-up`, `/verify`, `/sign-in`, `/reset`, `/auth/callback`, and the still-present `/unlock` gate. User-facing email and provider errors stay generic; no raw provider error text is shown. Sign-up and reset responses keep their existing neutral account-status wording.
 - Added a named group to the Turnstile mount, connected the reset password policy hint to its input, and exposed busy states on auth forms. Reset stage changes now focus the next step's first control; a failed sign-out retry focuses its retry button. The legacy `/unlock` gate now announces errors and no longer moves initial focus past its heading. Existing explicit form labels and sequential tab order were checked in source.
 - `npm.cmd run lint`: passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`: passed. `npm.cmd test`: passed (3 files, 21 tests). `npm.cmd run build`: passed; `/auth/callback` and `/sign-in` are dynamic routes. `npm.cmd audit` and `npm.cmd audit --omit=dev`: both reported 0 vulnerabilities. `git diff --check`: passed.
+
+## S2.7 — Remove the old password system (prepared by Claude)
+- Removed the shared-password login, its session, rate limiter, server-side vault encryption, legacy admin client, old data and vault API routes, hidden bypass, and the old vault screens.
+- Desk forms and the vault page show a "being rebuilt" state until S3 and S4. The earlier form UI is in Git history at a348282.
+- Removed bcryptjs, @types/bcryptjs, jose and dotenv.

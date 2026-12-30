@@ -12,7 +12,6 @@ import {
   Laptop,
   Smartphone,
 } from "lucide-react";
-import { HiddenBypass } from "@/components/memory-game/HiddenBypass";
 
 interface GateScreenWrapperProps {
   badgeText: string;
@@ -103,11 +102,9 @@ export function GateScreenWrapper({
 
       {/* Persistent Gate Screen Header Bar (Section 9 Spec) */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between z-20 py-2 border-b border-[#3A4656]/50 bg-[#1B2A3D]/40 backdrop-blur-md px-4 sm:px-6 rounded-2xl shadow-lg">
-        {/* DESKSIDE Wordmark with Hidden Bypass dot embedded */}
+        {/* DESKSIDE Wordmark */}
         <div className="flex items-center text-sm sm:text-base font-black text-[#F2B84B] tracking-widest uppercase glow-text-lamp select-none">
-          <span>DESK</span>
-          <HiddenBypass />
-          <span>SIDE</span>
+          <span>DESKSIDE</span>
         </div>
 
         {/* Purpose Pill Badge */}
