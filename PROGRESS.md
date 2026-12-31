@@ -147,3 +147,10 @@
 - Added features/records/repository.ts (create, list, update, delete through the signed-in user's client) and actions.ts (server actions for the UI).
 - Removed cv_file_url and profile_photo_url from professional records; files are handled in S3.4.
 - Added repository unit tests and tests/rls/records.test.ts (two users, dev project).
+
+## S3.2 — Profile record forms
+
+- Rebuilt the Personal, Professional, Gaming and Social drawers with a shared form using the existing record actions. Each supports add, edit, copy and confirmed deletion. Invalid rows can be deleted without displaying their contents.
+- Added loading, empty and error states with a retry for failed loads. Links are clickable only for HTTP and HTTPS. Professional records show the three links from S3.1. CV and photo uploads remain for S3.4.
+- `npm.cmd run lint` passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` passed. `npm.cmd test` passed with 5 files and 28 tests. `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
+- The live drawer interactions were not exercised against the dev project during this step.

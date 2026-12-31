@@ -1,5 +1,5 @@
-import { RebuildNotice } from "@/components/ui/RebuildNotice";
+import { RecordForm } from "@/components/forms/RecordForm";
 
 export function SocialForm() {
-  return <RebuildNotice feature="Social links" />;
+  return <RecordForm type="social" label="Social" />;
 }

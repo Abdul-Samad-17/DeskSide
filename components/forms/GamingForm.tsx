@@ -1,5 +1,5 @@
-import { RebuildNotice } from "@/components/ui/RebuildNotice";
+import { RecordForm } from "@/components/forms/RecordForm";
 
 export function GamingForm() {
-  return <RebuildNotice feature="Gaming accounts" />;
+  return <RecordForm type="gaming" label="Gaming" />;
 }

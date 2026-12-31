@@ -8,6 +8,17 @@ interface CopyFieldProps {
   value: string;
   isMonospace?: boolean;
   isSensitive?: boolean;
+  linkUrl?: string;
+}
+
+function getHttpLink(value: string | undefined) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function CopyField({
@@ -15,8 +26,10 @@ export function CopyField({
   value,
   isMonospace = false,
   isSensitive = false,
+  linkUrl,
 }: CopyFieldProps) {
   const [copied, setCopied] = useState(false);
+  const href = getHttpLink(linkUrl);
 
   const handleCopy = async () => {
     if (!value) return;
@@ -43,13 +56,22 @@ export function CopyField({
         <span className="block text-[11px] sm:text-xs font-semibold text-[#B7B2A6] uppercase tracking-wider">
           {label}
         </span>
-        <span
+        {href && !isSensitive ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-xs sm:text-sm text-[#3FD1E0] truncate mt-0.5 hover:underline focus-visible:outline-2 focus-visible:outline-[#3FD1E0]"
+          >
+            {value}
+          </a>
+        ) : <span
           className={`block text-xs sm:text-sm text-[#EDEAE2] truncate mt-0.5 ${
             isMonospace ? "font-mono tracking-wide text-amber-200/90" : ""
           }`}
         >
           {isSensitive ? "••••••••••••" : value || "—"}
-        </span>
+        </span>}
       </div>
 
       <button

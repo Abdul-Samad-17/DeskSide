@@ -1,5 +1,5 @@
-import { RebuildNotice } from "@/components/ui/RebuildNotice";
+import { RecordForm } from "@/components/forms/RecordForm";
 
 export function ProfessionalForm() {
-  return <RebuildNotice feature="Professional info" />;
+  return <RecordForm type="professional" label="Professional" />;
 }
