@@ -58,7 +58,7 @@ export const gamingDataSchema = z.strictObject({
 
 export const socialDataSchema = z.strictObject({
   platform: text,
-  url_or_handle: urlOrHandle,
+  url_or_handle: z.union([z.literal(""), urlOrHandle]),
   custom,
 }).refine(withinRecordDataLimit, RECORD_DATA_SIZE_MESSAGE);
 

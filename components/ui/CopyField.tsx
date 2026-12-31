@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Trash2 } from "lucide-react";
 
 interface CopyFieldProps {
   label: string;
@@ -9,6 +9,7 @@ interface CopyFieldProps {
   isMonospace?: boolean;
   isSensitive?: boolean;
   linkUrl?: string;
+  onRemove?: () => void;
 }
 
 function getHttpLink(value: string | undefined) {
@@ -27,6 +28,7 @@ export function CopyField({
   isMonospace = false,
   isSensitive = false,
   linkUrl,
+  onRemove,
 }: CopyFieldProps) {
   const [copied, setCopied] = useState(false);
   const href = getHttpLink(linkUrl);
@@ -74,7 +76,9 @@ export function CopyField({
         </span>}
       </div>
 
+      <div className="flex shrink-0 gap-1">
       <button
+        type="button"
         onClick={handleCopy}
         disabled={!value}
         aria-label={`Copy ${label}`}
@@ -92,6 +96,18 @@ export function CopyField({
           </span>
         )}
       </button>
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${label}`}
+          title={`Remove ${label}`}
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#B7B2A6] hover:bg-red-950/50 hover:text-red-200 focus-visible:ring-2 focus-visible:ring-[#F2B84B]"
+        >
+          <Trash2 className="w-4 h-4" aria-hidden="true" />
+        </button>
+      )}
+      </div>
     </div>
   );
 }

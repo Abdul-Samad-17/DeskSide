@@ -169,3 +169,10 @@
 - Recorded the custom-field requirement for future record types and encrypted vault items in `docs/PLAN.md`. No migration was added.
 - `npm.cmd run lint` passed with 0 errors and 2 existing warnings. `npm.cmd run typecheck` passed. `npm.cmd test` passed with 5 files and 30 tests. `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
 - Phone scrolling and live record editing were not exercised in a browser during these checks.
+
+## S3.3a follow-up — Individual field removal
+
+- Added confirmed removal for individual fixed and custom field values in all four record types. Removing a field preserves the record and its other values. The record title remains required and can be edited.
+- Social records can now keep an empty URL or handle after that value is removed. Save and Cancel now sit in the form's normal scrolling layout, keeping content clear of the controls.
+- `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` and `npm.cmd run build` passed. `git diff --check` passed with Git's usual line-ending notices.
+- Live field removal and phone scrolling were not exercised in a browser.

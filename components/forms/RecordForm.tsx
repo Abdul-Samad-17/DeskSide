@@ -50,6 +50,10 @@ const inputClass = "w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#0F1A28] border 
 
 type EditableCustomField = CustomField & { key: number };
 type Editor = { id?: string; title: string; values: Record<string, string>; custom: EditableCustomField[] };
+type FieldToRemove = { recordId: string; label: string } & (
+  | { fieldKey: string; valueIndex?: number; customIndex?: never }
+  | { customIndex: number; fieldKey?: never; valueIndex?: never }
+);
 
 function editRecord(record: StoredRecord, nextKey: () => number): Editor {
   const values: Record<string, string> = {};
@@ -70,6 +74,7 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
   const [invalid, setInvalid] = useState<InvalidRecord[]>([]);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [fieldToRemove, setFieldToRemove] = useState<FieldToRemove | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState("");
@@ -168,12 +173,66 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
     });
   };
 
+  const removeField = () => {
+    if (!fieldToRemove || pending) return;
+    const record = records.find((item) => item.id === fieldToRemove.recordId);
+    if (!record) return;
+    const data: Record<string, unknown> = { ...record.data };
+    if (fieldToRemove.customIndex !== undefined) {
+      data.custom = record.data.custom.filter((_, index) => index !== fieldToRemove.customIndex);
+    } else {
+      const field = fields[record.type].find((item) => item.key === fieldToRemove.fieldKey);
+      if (!field) return;
+      if (field.kind === "list" && fieldToRemove.valueIndex !== undefined) {
+        const value = data[field.key];
+        if (!Array.isArray(value)) return;
+        const indexToRemove = fieldToRemove.valueIndex;
+        data[field.key] = value.filter((_, index) => index !== indexToRemove);
+      } else {
+        data[field.key] = field.kind === "list" ? [] : "";
+      }
+    }
+    setError("");
+    startTransition(async () => {
+      try {
+        const result = await updateRecordAction(record.id, { type: record.type, title: record.title, data });
+        if (!result.ok) {
+          setError("Could not remove this field. Please try again.");
+          return;
+        }
+        setFieldToRemove(null);
+        await load();
+      } catch {
+        setError("Could not remove this field. Please try again.");
+      }
+    });
+  };
+
+  const renderField = (key: string, target: FieldToRemove, props: Parameters<typeof CopyField>[0]) => {
+    const confirming = fieldToRemove?.recordId === target.recordId
+      && fieldToRemove.fieldKey === target.fieldKey
+      && fieldToRemove.valueIndex === target.valueIndex
+      && fieldToRemove.customIndex === target.customIndex;
+    return <div key={key} className="space-y-2">
+      <CopyField {...props} onRemove={pending || editor ? undefined : () => {
+        setError(""); setDeleteId(null); setFieldToRemove(target);
+      }} />
+      {confirming && <div className="space-y-2 rounded-xl border border-red-800/60 bg-red-950/30 p-3">
+        <p className="text-sm text-red-200">Remove {target.label} from this record? Other fields will be kept.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="danger" size="sm" disabled={pending} onClick={removeField}>Confirm remove field</Button>
+          <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => { setFieldToRemove(null); setError(""); }}>Cancel</Button>
+        </div>
+      </div>}
+    </div>;
+  };
+
   return (
     <section className="space-y-4" aria-label={`${label} records`} aria-busy={loading || pending}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold text-[#B7B2A6] uppercase tracking-wider">{label} records</h2>
         {!editor && <Button type="button" size="sm" disabled={loading || pending} onClick={() => {
-          setError(""); setDeleteId(null); setEditor({ title: "", values: {}, custom: [] });
+          setError(""); setDeleteId(null); setFieldToRemove(null); setEditor({ title: "", values: {}, custom: [] });
         }}><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add</Button>}
       </div>
 
@@ -204,6 +263,11 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
               {field.label}{field.kind === "list" ? " (comma separated)" : ""}
             </label>
             {field.kind === "multiline" ? <textarea {...props} rows={3} /> : <input {...props} type={field.kind === "url" ? "url" : "text"} />}
+            {editor.values[field.key] && (
+              <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => setEditor({
+                ...editor, values: { ...editor.values, [field.key]: "" },
+              })}>Clear {field.label}</Button>
+            )}
           </div>;
         })}
         <div className="space-y-3 border-t border-[#3A4656] pt-3">
@@ -245,7 +309,7 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
             </fieldset>;
           })}
         </div>
-        <div className="sticky bottom-0 flex gap-2 bg-[#0F1A28] py-2">
+        <div className="flex gap-2 border-t border-[#3A4656] pt-3">
           <Button type="submit" disabled={pending}><Check className="w-4 h-4 mr-1" aria-hidden="true" /> Save</Button>
           <Button type="button" variant="secondary" disabled={pending} onClick={() => { setEditor(null); setError(""); }}>Cancel</Button>
         </div>
@@ -259,35 +323,44 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
         <div className="flex items-center justify-between gap-2">
           <h3 className="min-w-0 break-words text-sm font-semibold text-[#EDEAE2]">{record.title}</h3>
           <div className="flex gap-1">
-            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => {
-              setError(""); setDeleteId(null); setEditor(editRecord(record, () => nextCustomKey.current++));
+            <Button type="button" variant="ghost" size="sm" disabled={pending || !!editor} onClick={() => {
+              setError(""); setDeleteId(null); setFieldToRemove(null); setEditor(editRecord(record, () => nextCustomKey.current++));
             }}><Edit3 className="w-4 h-4 mr-1" aria-hidden="true" /> Edit</Button>
-            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => {
-              setError(""); setEditor(null); setDeleteId(record.id);
-            }}><Trash2 className="w-4 h-4 mr-1" aria-hidden="true" /> Delete</Button>
+            <Button type="button" variant="ghost" size="sm" disabled={pending || !!editor} onClick={() => {
+              setError(""); setEditor(null); setFieldToRemove(null); setDeleteId(record.id);
+            }}><Trash2 className="w-4 h-4 mr-1" aria-hidden="true" /> Delete record</Button>
           </div>
         </div>
         {fields[type].map((field) => {
           const value = Object.entries(record.data).find(([key]) => key === field.key)?.[1];
-          const display = Array.isArray(value) ? value.join(", ") : value ?? "";
-          return <CopyField key={field.key} label={field.label} value={display}
-            linkUrl={field.kind === "url" || field.kind === "urlOrHandle" ? display : undefined} />;
+          if (field.kind === "list" && Array.isArray(value)) {
+            const items: unknown[] = value;
+            return items.map((item, index) => typeof item === "string" && item &&
+              renderField(`${field.key}-${index}`, {
+                recordId: record.id, fieldKey: field.key, valueIndex: index, label: `${field.label} ${index + 1}`,
+              }, { label: `${field.label} ${index + 1}`, value: item }));
+          }
+          const display = typeof value === "string" ? value : "";
+          if (!display) return null;
+          return renderField(field.key, { recordId: record.id, fieldKey: field.key, label: field.label }, {
+            label: field.label, value: display,
+            linkUrl: field.kind === "url" || field.kind === "urlOrHandle" ? display : undefined,
+          });
         })}
-        {record.data.custom.map((field, index) => (
-          <CopyField key={`${index}-${field.label}`} label={field.label} value={field.value}
-            linkUrl={field.kind === "link" ? field.value : undefined} />
-        ))}
+        {record.data.custom.map((field, index) => renderField(`custom-${index}`, {
+          recordId: record.id, customIndex: index, label: field.label,
+        }, { label: field.label, value: field.value, linkUrl: field.kind === "link" ? field.value : undefined }))}
       </article>)}
 
       {invalid.map((record) => <div key={record.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#3A4656] p-3">
         <p className="text-sm text-[#B7B2A6]">This record cannot be displayed.</p>
-        <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => {
-          setError(""); setEditor(null); setDeleteId(record.id);
+        <Button type="button" variant="ghost" size="sm" disabled={pending || !!editor} onClick={() => {
+          setError(""); setEditor(null); setFieldToRemove(null); setDeleteId(record.id);
         }}>Delete</Button>
       </div>)}
 
       {deleteId && <div className="space-y-3 rounded-xl border border-red-800/60 bg-red-950/30 p-3">
-        <p className="text-sm text-red-200">Delete this record? This cannot be undone.</p>
+        <p className="text-sm text-red-200">Delete the entire record and all its fields? This cannot be undone.</p>
         <div className="flex gap-2">
           <Button type="button" variant="danger" disabled={pending} onClick={remove}>Confirm delete</Button>
           <Button type="button" variant="secondary" disabled={pending} onClick={() => { setDeleteId(null); setError(""); }}>Cancel</Button>

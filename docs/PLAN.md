@@ -94,6 +94,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 - **3.2 follow-up** Home redirects to `/desk`. Keep the memory game components and tests for the optional privacy screen in 5.5, with no route displaying the game yet.
 - **3.3** Loading, empty, error and confirm-delete states. No fake placeholder data.
 - **3.3a** All four record types support up to 50 custom fields with a label, value and text or link kind. Links must use HTTP or HTTPS. Keep the 16 KB record data limit. Future record types must also support custom fields.
+- **3.3a follow-up** Allow removing individual fixed and custom field values without deleting the record. Keep the record title required and the save controls clear of scrolling content.
 - **3.4** CV and photo: upload to `user-files`, save a `files` row, view with 60-second signed URLs; check type and size on client, bucket and table; random file names; delete removes both.
 - **STOP D:** two accounts side by side; neither sees the other.
 
