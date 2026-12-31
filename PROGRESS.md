@@ -161,3 +161,11 @@
 
 - `/` now redirects to `/desk`. The memory game is no longer displayed on a route. Its components, logic and tests remain for S5.5.
 - `npm.cmd run lint` passed with 0 errors and 2 existing warnings. `npm.cmd run typecheck` passed. `npm.cmd test` passed (5 files, 28 tests). `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
+
+## S3.3a — Custom fields
+
+- Added up to 50 custom fields to all four record schemas, with labels, text or HTTP/HTTPS links, and the existing 16 KB data limit. Older records default to an empty list.
+- The forms can add, edit, remove and copy custom fields. Link fields open only HTTP/HTTPS URLs. The form uses the modal's scrolling area and keeps save and cancel available at the bottom.
+- Recorded the custom-field requirement for future record types and encrypted vault items in `docs/PLAN.md`. No migration was added.
+- `npm.cmd run lint` passed with 0 errors and 2 existing warnings. `npm.cmd run typecheck` passed. `npm.cmd test` passed with 5 files and 30 tests. `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
+- Phone scrolling and live record editing were not exercised in a browser during these checks.

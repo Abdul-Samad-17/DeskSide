@@ -31,11 +31,11 @@ export function Modal({ isOpen, onClose, title, subtitle, children }: ModalProps
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="relative w-full max-w-lg bg-[#1B2A3D] border border-[#3A4656] text-[#EDEAE2] rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[80vh] animate-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-out"
+        className="relative w-full max-w-lg bg-[#1B2A3D] border border-[#3A4656] text-[#EDEAE2] rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] max-h-[85dvh] sm:max-h-[80dvh] animate-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-out"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[#3A4656] bg-[#0F1A28]/60">
+        <div className="flex shrink-0 items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[#3A4656] bg-[#0F1A28]/60">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-[#EDEAE2] tracking-wide">
               {title}
@@ -54,7 +54,7 @@ export function Modal({ isOpen, onClose, title, subtitle, children }: ModalProps
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-3 sm:space-y-4">{children}</div>
+        <div className="min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-3 sm:space-y-4">{children}</div>
       </div>
     </div>
   );

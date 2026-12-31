@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { Check, Edit3, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CopyField } from "@/components/ui/CopyField";
@@ -10,7 +10,13 @@ import {
   listRecordsAction,
   updateRecordAction,
 } from "@/features/records/actions";
-import { profileRecordSchema, RECORD_TITLE_MAX_LENGTH } from "@/features/records/schemas";
+import {
+  profileRecordSchema,
+  RECORD_DATA_SIZE_MESSAGE,
+  RECORD_TITLE_MAX_LENGTH,
+  withinRecordDataLimit,
+  type CustomField,
+} from "@/features/records/schemas";
 import type { InvalidRecord, RecordType, StoredRecord } from "@/features/records/repository";
 
 type Field = { key: string; label: string; kind?: "list" | "url" | "multiline" | "urlOrHandle" };
@@ -42,17 +48,24 @@ const fields: Record<RecordType, Field[]> = {
 
 const inputClass = "w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] focus:outline-none focus:ring-2 focus:ring-[#3FD1E0]/50 disabled:opacity-60";
 
-type Editor = { id?: string; title: string; values: Record<string, string> };
+type EditableCustomField = CustomField & { key: number };
+type Editor = { id?: string; title: string; values: Record<string, string>; custom: EditableCustomField[] };
 
-function editRecord(record: StoredRecord): Editor {
+function editRecord(record: StoredRecord, nextKey: () => number): Editor {
   const values: Record<string, string> = {};
   for (const [key, value] of Object.entries(record.data)) {
+    if (key === "custom") continue;
     values[key] = Array.isArray(value) ? value.join(", ") : value;
   }
-  return { id: record.id, title: record.title, values };
+  return {
+    id: record.id, title: record.title, values,
+    custom: record.data.custom.map((field) => ({ ...field, key: nextKey() })),
+  };
 }
 
 export function RecordForm({ type, label }: { type: RecordType; label: string }) {
+  const nextCustomKey = useRef(0);
+  const addedFieldRef = useRef<number | null>(null);
   const [records, setRecords] = useState<StoredRecord[]>([]);
   const [invalid, setInvalid] = useState<InvalidRecord[]>([]);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -61,6 +74,14 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const customCount = editor?.custom.length;
+
+  useEffect(() => {
+    if (addedFieldRef.current === null) return;
+    const input = document.getElementById(`${type}-custom-${addedFieldRef.current}-label`);
+    input?.focus();
+    addedFieldRef.current = null;
+  }, [customCount, type]);
 
   const load = useCallback(async (active: () => boolean = () => true) => {
     try {
@@ -93,12 +114,17 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editor || pending) return;
-    const data: Record<string, string | string[]> = {};
+    const data: Record<string, string | string[] | CustomField[]> = {};
     for (const field of fields[type]) {
       const value = (editor.values[field.key] ?? "").trim();
       data[field.key] = field.kind === "list"
         ? value.split(",").map((item) => item.trim()).filter(Boolean)
         : value;
+    }
+    data.custom = editor.custom.map(({ label: fieldLabel, value, kind }) => ({ label: fieldLabel, value, kind }));
+    if (!withinRecordDataLimit(data)) {
+      setError(RECORD_DATA_SIZE_MESSAGE);
+      return;
     }
     const parsed = profileRecordSchema.safeParse({ type, title: editor.title.trim(), data });
     if (!parsed.success) {
@@ -147,7 +173,7 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold text-[#B7B2A6] uppercase tracking-wider">{label} records</h2>
         {!editor && <Button type="button" size="sm" disabled={loading || pending} onClick={() => {
-          setError(""); setDeleteId(null); setEditor({ title: "", values: {} });
+          setError(""); setDeleteId(null); setEditor({ title: "", values: {}, custom: [] });
         }}><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add</Button>}
       </div>
 
@@ -180,7 +206,46 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
             {field.kind === "multiline" ? <textarea {...props} rows={3} /> : <input {...props} type={field.kind === "url" ? "url" : "text"} />}
           </div>;
         })}
-        <div className="flex gap-2">
+        <div className="space-y-3 border-t border-[#3A4656] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-xs font-semibold text-[#B7B2A6]">Custom fields ({editor.custom.length}/50)</h4>
+            <Button type="button" variant="secondary" size="sm" disabled={pending || editor.custom.length >= 50} onClick={() => {
+              const key = nextCustomKey.current++;
+              addedFieldRef.current = key;
+              setEditor({ ...editor, custom: [...editor.custom, { key, label: "", value: "", kind: "text" }] });
+            }}><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add field</Button>
+          </div>
+          {editor.custom.map((field, index) => {
+            const prefix = `${type}-custom-${field.key}`;
+            const update = (changes: Partial<CustomField>) => setEditor({
+              ...editor,
+              custom: editor.custom.map((item) => item.key === field.key ? { ...item, ...changes } : item),
+            });
+            return <fieldset key={field.key} className="min-w-0 space-y-2 rounded-xl border border-[#3A4656] p-3">
+              <legend className="px-1 text-xs text-[#B7B2A6]">Custom field {index + 1}</legend>
+              <label htmlFor={`${prefix}-label`} className="block text-xs text-[#B7B2A6]">Label</label>
+              <input id={`${prefix}-label`} className={inputClass} value={field.label} maxLength={60} required disabled={pending}
+                onChange={(event) => update({ label: event.target.value })} />
+              <label htmlFor={`${prefix}-kind`} className="block text-xs text-[#B7B2A6]">Kind</label>
+              <select id={`${prefix}-kind`} className={inputClass} value={field.kind} disabled={pending}
+                onChange={(event) => update({ kind: event.target.value === "link" ? "link" : "text" })}>
+                <option value="text">Text</option><option value="link">Link</option>
+              </select>
+              <label htmlFor={`${prefix}-value`} className="block text-xs text-[#B7B2A6]">Value</label>
+              {field.kind === "link" ? (
+                <input id={`${prefix}-value`} className={inputClass} type="url" value={field.value} maxLength={2000} required disabled={pending}
+                  onChange={(event) => update({ value: event.target.value })} />
+              ) : (
+                <textarea id={`${prefix}-value`} className={inputClass} value={field.value} maxLength={2000} rows={2} disabled={pending}
+                  onChange={(event) => update({ value: event.target.value })} />
+              )}
+              <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => setEditor({
+                ...editor, custom: editor.custom.filter((item) => item.key !== field.key),
+              })}><Trash2 className="w-4 h-4 mr-1" aria-hidden="true" /> Remove field</Button>
+            </fieldset>;
+          })}
+        </div>
+        <div className="sticky bottom-0 flex gap-2 bg-[#0F1A28] py-2">
           <Button type="submit" disabled={pending}><Check className="w-4 h-4 mr-1" aria-hidden="true" /> Save</Button>
           <Button type="button" variant="secondary" disabled={pending} onClick={() => { setEditor(null); setError(""); }}>Cancel</Button>
         </div>
@@ -195,7 +260,7 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
           <h3 className="min-w-0 break-words text-sm font-semibold text-[#EDEAE2]">{record.title}</h3>
           <div className="flex gap-1">
             <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => {
-              setError(""); setDeleteId(null); setEditor(editRecord(record));
+              setError(""); setDeleteId(null); setEditor(editRecord(record, () => nextCustomKey.current++));
             }}><Edit3 className="w-4 h-4 mr-1" aria-hidden="true" /> Edit</Button>
             <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => {
               setError(""); setEditor(null); setDeleteId(record.id);
@@ -208,6 +273,10 @@ export function RecordForm({ type, label }: { type: RecordType; label: string })
           return <CopyField key={field.key} label={field.label} value={display}
             linkUrl={field.kind === "url" || field.kind === "urlOrHandle" ? display : undefined} />;
         })}
+        {record.data.custom.map((field, index) => (
+          <CopyField key={`${index}-${field.label}`} label={field.label} value={field.value}
+            linkUrl={field.kind === "link" ? field.value : undefined} />
+        ))}
       </article>)}
 
       {invalid.map((record) => <div key={record.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#3A4656] p-3">

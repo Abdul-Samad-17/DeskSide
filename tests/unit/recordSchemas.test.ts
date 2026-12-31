@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   gamingDataSchema,
+  customFieldSchema,
   personalDataSchema,
   professionalDataSchema,
   profileRecordSchema,
@@ -34,7 +35,7 @@ describe("profile record schemas", () => {
 
   it("limits serialized data by UTF-8 byte size", () => {
     const data = { game_name: "", character_id: "", in_game_name: "", server_region: "", notes: "" };
-    const overhead = new TextEncoder().encode(JSON.stringify(data)).byteLength;
+    const overhead = new TextEncoder().encode(JSON.stringify({ ...data, custom: [] })).byteLength;
     expect(gamingDataSchema.safeParse({ ...data, notes: "x".repeat(RECORD_DATA_MAX_BYTES - overhead - 1) }).success).toBe(true);
     expect(gamingDataSchema.safeParse({ ...data, notes: "x".repeat(RECORD_DATA_MAX_BYTES - overhead) }).success).toBe(false);
     expect(gamingDataSchema.safeParse({ ...data, notes: "é".repeat(RECORD_DATA_MAX_BYTES / 2) }).success).toBe(false);
@@ -47,5 +48,36 @@ describe("profile record schemas", () => {
     expect(socialDataSchema.safeParse({ platform: "", url_or_handle: "http://example.com" }).success).toBe(true);
     expect(socialDataSchema.safeParse({ platform: "", url_or_handle: "@example" }).success).toBe(true);
     expect(socialDataSchema.safeParse({ platform: "", url_or_handle: "javascript:example" }).success).toBe(false);
+  });
+
+  it("defaults custom fields to an empty array for older records of every type", () => {
+    const records = [
+      { type: "personal", data: { full_name: "", emails: [], phone_numbers: [], address: "" } },
+      { type: "professional", data: { linkedin_url: "", github_url: "", portfolio_url: "" } },
+      { type: "gaming", data: { game_name: "", character_id: "", in_game_name: "", server_region: "", notes: "" } },
+      { type: "social", data: { platform: "", url_or_handle: "example" } },
+    ];
+    for (const record of records) {
+      const parsed = profileRecordSchema.parse({ ...record, title: "Record" });
+      expect(parsed.data.custom).toEqual([]);
+    }
+  });
+
+  it("validates strict custom fields and their limits", () => {
+    const field = { label: "Label", value: "Value", kind: "text" };
+    expect(customFieldSchema.safeParse(field).success).toBe(true);
+    expect(customFieldSchema.safeParse({ ...field, label: "" }).success).toBe(false);
+    expect(customFieldSchema.safeParse({ ...field, label: "x".repeat(61) }).success).toBe(false);
+    expect(customFieldSchema.safeParse({ ...field, value: "x".repeat(2000) }).success).toBe(true);
+    expect(customFieldSchema.safeParse({ ...field, value: "x".repeat(2001) }).success).toBe(false);
+    expect(customFieldSchema.safeParse({ ...field, extra: true }).success).toBe(false);
+    expect(customFieldSchema.safeParse({ ...field, kind: "other" }).success).toBe(false);
+    expect(customFieldSchema.safeParse({ label: "Link", value: "https://example.com", kind: "link" }).success).toBe(true);
+    expect(customFieldSchema.safeParse({ label: "Link", value: "http://example.com", kind: "link" }).success).toBe(true);
+    expect(customFieldSchema.safeParse({ label: "Link", value: "ftp://example.com", kind: "link" }).success).toBe(false);
+    const data = { platform: "", url_or_handle: "example", custom: Array(50).fill(field) };
+    expect(socialDataSchema.safeParse(data).success).toBe(true);
+    expect(socialDataSchema.safeParse({ ...data, custom: [...data.custom, field] }).success).toBe(false);
+    expect(socialDataSchema.safeParse({ ...data, custom: Array(10).fill({ ...field, value: "x".repeat(2000) }) }).success).toBe(false);
   });
 });
