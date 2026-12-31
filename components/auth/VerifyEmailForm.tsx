@@ -10,6 +10,7 @@ import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
 } from "@/components/auth/TurnstileWidget";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const fieldClassName =
   "w-full min-h-[46px] px-4 py-2.5 text-base bg-[#0F1A28] border border-[#3A4656] rounded-xl text-[#EDEAE2] placeholder:text-[#7B8490] focus:outline-none focus:border-[#F2B84B] focus:ring-2 focus:ring-[#F2B84B]/50 transition-all disabled:opacity-60";
@@ -30,6 +31,7 @@ export function VerifyEmailForm({
   email,
   initialCooldown,
 }: VerifyEmailFormProps) {
+  const hydrated = useHydrated();
   const router = useRouter();
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
   const [code, setCode] = useState("");
@@ -170,6 +172,7 @@ export function VerifyEmailForm({
           </div>
 
           <form
+            method="post"
             onSubmit={handleVerify}
             className="space-y-4"
             aria-busy={loading}
@@ -210,7 +213,7 @@ export function VerifyEmailForm({
 
             <button
               type="submit"
-              disabled={loading || code.length !== 6}
+              disabled={!hydrated || loading || code.length !== 6}
               className="w-full min-h-[46px] px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-[#B9895C] to-[#A9764F] hover:from-[#A9764F] hover:to-[#7A5236] text-[#1B2A3D] shadow-lg active:scale-[0.98] transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (

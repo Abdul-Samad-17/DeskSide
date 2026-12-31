@@ -187,3 +187,8 @@
 - Added a visible pressed state to enabled buttons across the app.
 - `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`, `npm.cmd run build` and `git diff --check` passed.
 - Touch feedback was not checked on a physical device.
+
+## Auth form and LAN fixes (prepared by Claude)
+- Auth forms use method="post" and keep submit disabled until hydrated, so fields cannot end up in a URL.
+- DEV_ALLOWED_ORIGIN allows another device to load the dev server.
+- /auth/callback redirects with relative paths, staying on the visitor's host.
