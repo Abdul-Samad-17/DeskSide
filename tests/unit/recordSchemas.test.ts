@@ -13,7 +13,7 @@ describe("profile record schemas", () => {
   it("accepts each record type with its own fields", () => {
     const records = [
       { type: "personal", title: "Personal", data: { full_name: "", emails: [], phone_numbers: [], address: "" } },
-      { type: "professional", title: "Professional", data: { cv_file_url: "", profile_photo_url: "", linkedin_url: "https://example.com", github_url: "", portfolio_url: "http://example.com" } },
+      { type: "professional", title: "Professional", data: { linkedin_url: "https://example.com", github_url: "", portfolio_url: "http://example.com" } },
       { type: "gaming", title: "Gaming", data: { game_name: "", character_id: "", in_game_name: "", server_region: "", notes: "" } },
       { type: "social", title: "Social", data: { platform: "", url_or_handle: "@example" } },
     ];
@@ -41,7 +41,7 @@ describe("profile record schemas", () => {
   });
 
   it("accepts HTTP links and handles while rejecting other URL schemes", () => {
-    const professional = { cv_file_url: "", profile_photo_url: "", linkedin_url: "", github_url: "", portfolio_url: "" };
+    const professional = { linkedin_url: "", github_url: "", portfolio_url: "" };
     expect(professionalDataSchema.safeParse({ ...professional, portfolio_url: "https://example.com" }).success).toBe(true);
     expect(professionalDataSchema.safeParse({ ...professional, portfolio_url: "ftp://example.com" }).success).toBe(false);
     expect(socialDataSchema.safeParse({ platform: "", url_or_handle: "http://example.com" }).success).toBe(true);

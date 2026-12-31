@@ -142,3 +142,8 @@
 - Added Zod and schemas for personal, professional, gaming and social records using the field names from `a348282`. Added title and UTF-8 data size limits, HTTP and HTTPS URL validation, and social handle support. No sample personal data was added.
 - Added schema tests for record types, extra fields, title and data limits, and URL formats. The requested database create, read, update and delete functions remain unimplemented, so S3.1 is incomplete.
 - `npm.cmd run lint` passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` passed. `npm.cmd test` passed with 4 files and 26 tests. `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
+
+## S3.1 — completed by Claude
+- Added features/records/repository.ts (create, list, update, delete through the signed-in user's client) and actions.ts (server actions for the UI).
+- Removed cv_file_url and profile_photo_url from professional records; files are handled in S3.4.
+- Added repository unit tests and tests/rls/records.test.ts (two users, dev project).

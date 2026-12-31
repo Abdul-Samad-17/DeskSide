@@ -32,8 +32,6 @@ export const personalDataSchema = z.strictObject({
 }).refine(withinDataLimit, dataSizeMessage);
 
 export const professionalDataSchema = z.strictObject({
-  cv_file_url: optionalUrl,
-  profile_photo_url: optionalUrl,
   linkedin_url: optionalUrl,
   github_url: optionalUrl,
   portfolio_url: optionalUrl,
