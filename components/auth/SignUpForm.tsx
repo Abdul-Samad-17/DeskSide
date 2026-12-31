@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, UserRoundPlus } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import {
   ACCOUNT_PASSWORD_REQUIREMENT,
@@ -128,10 +129,9 @@ export function SignUpForm() {
               >
                 Password
               </label>
-              <input
+              <PasswordField
                 id="signup-password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => {

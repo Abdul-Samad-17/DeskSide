@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, LogIn } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { GateScreenWrapper } from "@/components/auth/GateScreenWrapper";
 import {
@@ -121,10 +122,9 @@ export function SignInForm({ oauthError = false }: SignInFormProps) {
               >
                 Password
               </label>
-              <input
+              <PasswordField
                 id="signin-password"
                 name="password"
-                type="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}

@@ -100,6 +100,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 
 ### S4 Vault
 - Vault items must support custom fields as part of their encrypted payload.
+- Use the shared `PasswordField` for future vault password inputs, with visibility hidden by default.
 - **4.1** Copy `reference/crypto.ts` and `crypto.test.ts` to `features/vault/`. Run them unchanged. Save keyring `version` and `kdf` with the other columns.
 - **STOP R2:** show the test output.
 - **4.2** Setup flow with recovery key (copy, download, confirm).

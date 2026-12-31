@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, MailCheck } from "lucide-react";
 import { GateScreenWrapper } from "@/components/auth/GateScreenWrapper";
+import { PasswordField } from "@/components/ui/PasswordField";
 import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
@@ -434,11 +435,11 @@ export function ResetPasswordForm() {
                 >
                   New password
                 </label>
-                <input
+                <PasswordField
                   ref={newPasswordInputRef}
                   id="reset-new-password"
                   name="new-password"
-                  type="password"
+                  visibilityLabel="new password"
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
@@ -461,10 +462,10 @@ export function ResetPasswordForm() {
                 >
                   Confirm new password
                 </label>
-                <input
+                <PasswordField
                   id="reset-confirm-password"
                   name="confirm-password"
-                  type="password"
+                  visibilityLabel="confirm password"
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}

@@ -176,3 +176,8 @@
 - Social records can now keep an empty URL or handle after that value is removed. Save and Cancel now sit in the form's normal scrolling layout, keeping content clear of the controls.
 - `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` and `npm.cmd run build` passed. `git diff --check` passed with Git's usual line-ending notices.
 - Live field removal and phone scrolling were not exercised in a browser.
+
+## S3.3a follow-up — Password visibility control
+
+- Added a shared password field with a labelled show/hide button. Sign-in, sign-up and both reset password fields use it. Future vault password fields should use the same control.
+- `npm.cmd run lint` passed with 0 errors and the 2 existing warnings. `npm.cmd run typecheck` and `git diff --check` passed.
