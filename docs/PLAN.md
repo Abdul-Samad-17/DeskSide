@@ -91,6 +91,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 ### S3 Profile data
 - **3.1** zod schemas per record type (keep today's fields); create/read/update/delete functions using the user session; size and URL validation (`http`/`https` only).
 - **3.2** Rebuild the four forms on `records`; keep copy buttons. Delete old API routes.
+- **3.2 follow-up** Home redirects to `/desk`. Keep the memory game components and tests for the optional privacy screen in 5.5, with no route displaying the game yet.
 - **3.3** Loading, empty, error and confirm-delete states. No fake placeholder data.
 - **3.4** CV and photo: upload to `user-files`, save a `files` row, view with 60-second signed URLs; check type and size on client, bucket and table; random file names; delete removes both.
 - **STOP D:** two accounts side by side; neither sees the other.

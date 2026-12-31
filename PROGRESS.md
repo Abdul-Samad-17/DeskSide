@@ -154,3 +154,10 @@
 - Added loading, empty and error states with a retry for failed loads. Links are clickable only for HTTP and HTTPS. Professional records show the three links from S3.1. CV and photo uploads remain for S3.4.
 - `npm.cmd run lint` passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` passed. `npm.cmd test` passed with 5 files and 28 tests. `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
 - The live drawer interactions were not exercised against the dev project during this step.
+
+- S3.2 passed review (Abdul).
+
+## S3.2 follow-up — Home redirect
+
+- `/` now redirects to `/desk`. The memory game is no longer displayed on a route. Its components, logic and tests remain for S5.5.
+- `npm.cmd run lint` passed with 0 errors and 2 existing warnings. `npm.cmd run typecheck` passed. `npm.cmd test` passed (5 files, 28 tests). `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
