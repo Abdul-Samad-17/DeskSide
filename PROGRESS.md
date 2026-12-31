@@ -181,3 +181,9 @@
 
 - Added a shared password field with a labelled show/hide button. Sign-in, sign-up and both reset password fields use it. Future vault password fields should use the same control.
 - `npm.cmd run lint` passed with 0 errors and the 2 existing warnings. `npm.cmd run typecheck` and `git diff --check` passed.
+
+## S3.3a follow-up — Touch button feedback
+
+- Added a visible pressed state to enabled buttons across the app.
+- `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`, `npm.cmd run build` and `git diff --check` passed.
+- Touch feedback was not checked on a physical device.

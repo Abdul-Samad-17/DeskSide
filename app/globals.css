@@ -47,6 +47,11 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+button:not(:disabled):active {
+  filter: brightness(0.8);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 35%);
+}
+
 /* Card error shake animation */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
