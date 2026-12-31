@@ -134,3 +134,11 @@
 - Seven Playwright tests in tests/e2e: signed-out redirect, sign-up with code, wrong password, unconfirmed account, local sign-out, sign-out everywhere, password reset.
 - They use admin-generated codes and never send email. Run manually against dev with ALLOW_DB_TESTS=dev; not part of CI.
 - Passed against a local stand-in for Supabase; run against the dev project before STOP C.
+
+- STOP C passed (Abdul). The three follow-ups are recorded under S6 in `docs/PLAN.md`.
+
+## S3.1 — Profile schemas (partial)
+
+- Added Zod and schemas for personal, professional, gaming and social records using the field names from `a348282`. Added title and UTF-8 data size limits, HTTP and HTTPS URL validation, and social handle support. No sample personal data was added.
+- Added schema tests for record types, extra fields, title and data limits, and URL formats. The requested database create, read, update and delete functions remain unimplemented, so S3.1 is incomplete.
+- `npm.cmd run lint` passed with 0 errors and 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` passed. `npm.cmd test` passed with 4 files and 26 tests. `npm.cmd run build` passed. Both npm audits reported 0 vulnerabilities. `git diff --check` passed.
