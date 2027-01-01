@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { VaultItems } from "@/components/vault/VaultItems";
 import { VaultSetup } from "@/components/vault/VaultSetup";
 import { VaultUnlock } from "@/components/vault/VaultUnlock";
 import { useVaultAutoLock } from "@/components/vault/useVaultAutoLock";
@@ -91,9 +92,10 @@ export function VaultShell({ userId }: { userId: string }) {
         )}
         {status.name === "unlocked" && (
           <div className="space-y-3">
-            <p role="status" className="text-sm">Your vault is unlocked. Adding items comes next.</p>
+            <p role="status" className="text-sm">Your vault is unlocked.</p>
             <p className="text-xs text-[#B7B2A6]">It locks after 10 minutes without activity.</p>
-            <Button type="button" variant="secondary" onClick={lock}>Lock now</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={lock}>Lock now</Button>
+            <VaultItems userId={userId} vaultKey={status.key} />
           </div>
         )}
       </section>

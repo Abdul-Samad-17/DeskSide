@@ -207,3 +207,8 @@
 - Setup creates the keys in a Web Worker, shows the recovery key once and saves the keyring only after the user re-types its last group.
 - Unlock, lock button, and auto-lock after 10 idle minutes, on sign-out and on leaving the page. The key is held in memory only.
 - Items (S4.4) and change, recovery and wipe (S4.6) are not built yet.
+
+## S4.4 — Vault items (prepared by Claude)
+- Items with title, notes and up to 50 text or link fields, encrypted in the browser with a fresh item key on every save.
+- Values hidden until shown; copy clears the clipboard after 30 seconds where the browser allows; per-field and per-item delete with confirmation.
+- Damaged items are listed so they can be deleted. File attachments are S4.5.
