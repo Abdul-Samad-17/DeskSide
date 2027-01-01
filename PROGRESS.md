@@ -202,3 +202,8 @@
 - `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` and `npm.cmd run build` passed. `npm.cmd test -- tests/unit/professionalFiles.test.ts` passed (1 file, 5 tests). `git diff --check` passed.
 - Live upload, viewing, cleanup and deletion against the dev project were not exercised. The full test suite and dependency audits were not run.
 - STOP D passed (Abdul).
+
+## S4.2 and S4.3 — Vault setup and unlock (prepared by Claude)
+- Setup creates the keys in a Web Worker, shows the recovery key once and saves the keyring only after the user re-types its last group.
+- Unlock, lock button, and auto-lock after 10 idle minutes, on sign-out and on leaving the page. The key is held in memory only.
+- Items (S4.4) and change, recovery and wipe (S4.6) are not built yet.
