@@ -121,6 +121,7 @@ Rules: UI never queries the database directly; it calls its feature's functions.
 
 ### S6 Hardening
 - Follow-ups from STOP C. Redirect signed-in users away from auth pages, keep the email out of the `/verify` URL, and handle abandoned password reset sessions.
+- Remove the Turnstile widget on unmount with `turnstile.remove`. Test Google sign-in on a phone after deployment.
 - **6.0** Enforce race-safe per-user limits of 200 `records`, 200 `vault_items`, and 100 `files` rows. Add tests, including concurrent inserts near each limit.
 - **6.1** Headers: CSP with nonce (allow Supabase, Turnstile, `'wasm-unsafe-eval'`), `frame-ancestors 'none'`, HSTS, `nosniff`, strict referrer. No third-party analytics on vault pages. Check: no CSP errors in any flow.
 - **6.2** Privacy and terms pages in plain language: what is stored, where, deletion, contact. Mark as drafts for Abdul to review.

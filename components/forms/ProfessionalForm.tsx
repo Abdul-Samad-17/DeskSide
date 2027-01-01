@@ -1,5 +1,9 @@
 import { RecordForm } from "@/components/forms/RecordForm";
+import { ProfessionalFiles } from "@/components/forms/ProfessionalFiles";
 
 export function ProfessionalForm() {
-  return <RecordForm type="professional" label="Professional" />;
+  return <div className="space-y-4">
+    <RecordForm type="professional" label="Professional" />
+    <ProfessionalFiles />
+  </div>;
 }

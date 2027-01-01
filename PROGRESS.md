@@ -188,7 +188,16 @@
 - `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck`, `npm.cmd run build` and `git diff --check` passed.
 - Touch feedback was not checked on a physical device.
 
+- S3.3a and the phone fixes passed review and were pushed (Abdul).
+
 ## Auth form and LAN fixes (prepared by Claude)
 - Auth forms use method="post" and keep submit disabled until hydrated, so fields cannot end up in a URL.
 - DEV_ALLOWED_ORIGIN allows another device to load the dev server.
 - /auth/callback redirects with relative paths, staying on the visitor's host.
+
+## S3.4 — Professional CV and photo files
+
+- Added browser uploads for PDF CVs and PNG, JPEG or WebP photos, with a 5 MB limit, generated paths and upsert off. File information is saved in `files`; a failed save attempts to remove the uploaded object.
+- Added a file list, 60-second viewing links, confirmed deletion of the object and row, retry for failed row deletion, and a clear 20-file limit message. No migrations were changed.
+- `npm.cmd run lint` passed with 0 errors and the 2 existing warnings (`isDesktop`, `Image`). `npm.cmd run typecheck` and `npm.cmd run build` passed. `npm.cmd test -- tests/unit/professionalFiles.test.ts` passed (1 file, 5 tests). `git diff --check` passed.
+- Live upload, viewing, cleanup and deletion against the dev project were not exercised. The full test suite and dependency audits were not run.
