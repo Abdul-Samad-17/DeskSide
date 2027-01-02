@@ -46,7 +46,7 @@ export function VaultItemForm({ initial, onSave, onCancel }: Props) {
       <h2 className="font-semibold">{initial ? "Edit item" : "New item"}</h2>
       <label className="block text-sm">
         Title
-        <input className={inputClass} value={draft.label} maxLength={120}
+        <input className={inputClass} value={draft.label} maxLength={120} spellCheck={false}
           onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
       </label>
 
@@ -54,7 +54,7 @@ export function VaultItemForm({ initial, onSave, onCancel }: Props) {
         <fieldset key={index} className="space-y-2 rounded-xl border border-[#3A4656] p-3">
           <legend className="px-1 text-xs text-[#B7B2A6]">Field {index + 1}</legend>
           <input className={inputClass} aria-label={`Field ${index + 1} name`} placeholder="Name, e.g. CNIC number"
-            value={field.label} maxLength={60} onChange={(e) => setField(index, { label: e.target.value })} />
+            value={field.label} maxLength={60} spellCheck={false} onChange={(e) => setField(index, { label: e.target.value })} />
           <textarea className={`${inputClass} py-2`} aria-label={`Field ${index + 1} value`} placeholder="Value"
             rows={2} value={field.value} maxLength={2000} spellCheck={false}
             onChange={(e) => setField(index, { value: e.target.value })} />
@@ -79,7 +79,7 @@ export function VaultItemForm({ initial, onSave, onCancel }: Props) {
 
       <label className="block text-sm">
         Notes
-        <textarea className={`${inputClass} py-2`} rows={3} value={draft.notes} maxLength={5000}
+        <textarea className={`${inputClass} py-2`} rows={3} value={draft.notes} maxLength={5000} spellCheck={false}
           onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
       </label>
 

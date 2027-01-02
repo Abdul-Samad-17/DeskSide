@@ -50,7 +50,7 @@ export function VaultShell({ userId }: { userId: string }) {
     setPanel(null);
     setStatus((s) => (s.name === "unlocked" ? { name: "locked", keyring: s.keyring } : s));
   }, []);
-  useVaultAutoLock(status.name === "unlocked", lock);
+  useVaultAutoLock(status.name === "unlocked", userId, lock);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0F1A28] p-4 text-[#EDEAE2]">

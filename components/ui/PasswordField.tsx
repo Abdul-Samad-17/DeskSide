@@ -19,6 +19,8 @@ export function PasswordField({
   return (
     <div className="relative">
       <input
+        // A revealed password must not reach a browser's online spell checker.
+        spellCheck={false}
         {...inputProps}
         type={visible ? "text" : "password"}
         disabled={disabled}

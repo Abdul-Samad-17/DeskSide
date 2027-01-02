@@ -3,7 +3,7 @@ import { isIdle } from "@/features/vault/rules";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 /** Locks on inactivity, sign-out (including from another tab) and when the page is put away. */
-export function useVaultAutoLock(active: boolean, lock: () => void) {
+export function useVaultAutoLock(active: boolean, userId: string, lock: () => void) {
   useEffect(() => {
     if (!active) return;
     let last = Date.now();
@@ -20,8 +20,9 @@ export function useVaultAutoLock(active: boolean, lock: () => void) {
     window.addEventListener("pagehide", lock);
     document.addEventListener("visibilitychange", check);
     const timer = window.setInterval(check, 15_000);
-    const { data } = getSupabaseBrowserClient().auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") lock();
+    const { data } = getSupabaseBrowserClient().auth.onAuthStateChange((event, session) => {
+      // Another account signing in from a second tab must not inherit an open vault.
+      if (event === "SIGNED_OUT" || (session && session.user.id !== userId)) lock();
     });
     return () => {
       for (const name of events) window.removeEventListener(name, touch);
@@ -30,5 +31,5 @@ export function useVaultAutoLock(active: boolean, lock: () => void) {
       window.clearInterval(timer);
       data.subscription.unsubscribe();
     };
-  }, [active, lock]);
+  }, [active, userId, lock]);
 }
