@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Copy, Eye, EyeOff, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { VaultAttachment } from "@/components/vault/VaultAttachment";
 import { copySecret } from "@/features/vault/clipboard";
 import type { VaultItem } from "@/features/vault/items";
 
@@ -11,13 +12,14 @@ type Props = {
   onEdit: () => void;
   onDelete: () => Promise<void>;
   onDeleteField: (index: number) => Promise<void>;
+  openFile: () => Promise<Uint8Array<ArrayBuffer>>;
 };
 
 const iconButton =
   "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-white/10 active:scale-95";
 
-export function VaultItemCard({ item, onEdit, onDelete, onDeleteField }: Props) {
-  const { label, fields, notes } = item.payload;
+export function VaultItemCard({ item, onEdit, onDelete, onDeleteField, openFile }: Props) {
+  const { label, fields, notes, file } = item.payload;
   const [shown, setShown] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState<number | "item" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -85,6 +87,7 @@ export function VaultItemCard({ item, onEdit, onDelete, onDeleteField }: Props) 
       {/* Links are only rendered for http and https, which the payload schema enforces. */}
       {fields.map((f, i) => row(f.label, `field-${i}`, f.value, f.kind === "link", i))}
       {notes && row("Notes", "notes", notes, false)}
+      {file && <VaultAttachment file={file} open={openFile} />}
       {message && <p role="status" className="text-xs text-[#B7B2A6]">{message}</p>}
       {confirm === null ? (
         <div className="flex gap-2">

@@ -212,3 +212,8 @@
 - Items with title, notes and up to 50 text or link fields, encrypted in the browser with a fresh item key on every save.
 - Values hidden until shown; copy clears the clipboard after 30 seconds where the browser allows; per-field and per-item delete with confirmation.
 - Damaged items are listed so they can be deleted. File attachments are S4.5.
+
+## S4.5 — Vault attachments (prepared by Claude)
+- One PDF or image per item, up to 5 MB, encrypted in the browser before upload; name and type are inside the encrypted payload.
+- A save re-encrypts the file under a new random name and removes the old one. At most 19 attachments, leaving one slot for re-saves.
+- S6 note: the CSP must allow blob: images for previews.

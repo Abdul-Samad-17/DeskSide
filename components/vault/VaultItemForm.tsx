@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { inputClass } from "@/components/vault/styles";
+import { vaultFileProblem, VaultFileError, type FileChange } from "@/features/vault/items";
 import { VAULT_MAX_FIELDS, vaultPayloadSchema, type VaultPayload } from "@/features/vault/payload";
 
 type Props = {
   initial?: VaultPayload;
-  onSave: (payload: VaultPayload) => Promise<void>;
+  onSave: (payload: VaultPayload, file: FileChange) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -17,6 +18,7 @@ export function VaultItemForm({ initial, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState<VaultPayload>(
     () => initial ?? { label: "", notes: "", fields: [emptyField()] },
   );
+  const [change, setChange] = useState<FileChange>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -30,9 +32,11 @@ export function VaultItemForm({ initial, onSave, onCancel }: Props) {
     setBusy(true);
     setError("");
     try {
-      await onSave(parsed.data);
-    } catch {
-      setError("Could not save. Your text is still here; please try again.");
+      await onSave(parsed.data, change);
+    } catch (problem) {
+      setError(
+        problem instanceof VaultFileError ? problem.message : "Could not save. Your text is still here; please try again.",
+      );
       setBusy(false);
     }
   };
@@ -78,6 +82,28 @@ export function VaultItemForm({ initial, onSave, onCancel }: Props) {
         <textarea className={`${inputClass} py-2`} rows={3} value={draft.notes} maxLength={5000}
           onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
       </label>
+
+      <div className="space-y-2 rounded-xl border border-[#3A4656] p-3">
+        <label className="block text-sm">
+          Attachment (PDF or image, up to 5 MB)
+          <input type="file" className="mt-1 block w-full text-xs" accept=".pdf,.png,.jpg,.jpeg,.webp"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              const problem = file ? vaultFileProblem(file) : null;
+              if (problem) e.target.value = "";
+              setError(problem ?? "");
+              setChange(problem ? undefined : file);
+            }} />
+        </label>
+        {initial?.file && (
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={change === "remove"} disabled={change instanceof File}
+              onChange={(e) => setChange(e.target.checked ? "remove" : undefined)} />
+            Remove the current attachment ({initial.file.name})
+          </label>
+        )}
+        {initial?.file && change instanceof File && <p className="text-xs">It replaces the current attachment.</p>}
+      </div>
 
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       <div className="flex gap-2">

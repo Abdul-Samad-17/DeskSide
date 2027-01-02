@@ -101,3 +101,51 @@ test("vault items are stored encrypted and can be edited and deleted", async ({ 
   await page.getByRole("button", { name: "Confirm delete" }).click();
   await expect(page.getByText("Nothing in your vault yet.")).toBeVisible();
 });
+
+test("attachments are stored encrypted and removed with their item", async ({ page, confirmedAccount }) => {
+  const MARKER = "PLAINTEXT-MARKER-5521";
+  const contents = Buffer.from(`%PDF-1.4\n${MARKER}\n`);
+
+  await signIn(page, confirmedAccount);
+  await expect(page).toHaveURL(/\/desk$/);
+  await page.goto("/desk/vault");
+  await page.getByLabel("Vault password", { exact: true }).fill(VAULT_PASSWORD);
+  await page.getByLabel("Confirm vault password").fill(VAULT_PASSWORD);
+  await page.getByRole("button", { name: "Create vault" }).click();
+  const recoveryKey = (await page.locator("p.font-mono").innerText()).trim();
+  await page.getByLabel("Type the last 5 characters to confirm").fill(recoveryKey.split("-").at(-1)!);
+  await page.getByRole("button", { name: "I saved it, finish setup" }).click();
+
+  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByLabel("Title").fill("Scan");
+  await page.getByRole("button", { name: "Remove field 1" }).click();
+  await page.getByLabel("Attachment (PDF or image").setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: contents });
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(page.getByText("scan.pdf")).toBeVisible();
+
+  const owner = (await userId(confirmedAccount.email))!;
+  const stored = async () => (await admin.storage.from("vault-files").list(owner)).data ?? [];
+  const objects = await stored();
+  expect(objects).toHaveLength(1);
+  const object = await admin.storage.from("vault-files").download(`${owner}/${objects[0].name}`);
+  expect(Buffer.from(await object.data!.arrayBuffer()).includes(MARKER)).toBe(false);
+
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByLabel("Title").fill("Scan renamed");
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(page.getByRole("heading", { name: "Scan renamed" })).toBeVisible();
+  expect(await stored()).toHaveLength(1);
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download" }).click(),
+  ]);
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).equals(contents)).toBe(true);
+
+  await page.getByRole("button", { name: "Delete item" }).click();
+  await page.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(page.getByText("Nothing in your vault yet.")).toBeVisible();
+  expect(await stored()).toHaveLength(0);
+});

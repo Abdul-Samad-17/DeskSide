@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { VaultItemCard } from "@/components/vault/VaultItemCard";
 import { VaultItemForm } from "@/components/vault/VaultItemForm";
 import { clearCopiedSecret } from "@/features/vault/clipboard";
-import { deleteItem, listItems, saveItem, type VaultItem } from "@/features/vault/items";
+import { deleteItem, listItems, openAttachment, saveItem, type FileChange, type VaultItem } from "@/features/vault/items";
 import type { VaultPayload } from "@/features/vault/payload";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -41,8 +41,8 @@ export function VaultItems({ userId, vaultKey }: Props) {
       list?.some((i) => i.id === saved.id) ? list.map((i) => (i.id === saved.id ? saved : i)) : [...(list ?? []), saved],
     );
 
-  const save = async (payload: VaultPayload, id?: string) => {
-    replace(await saveItem(getSupabaseBrowserClient(), vaultKey, userId, payload, id));
+  const save = async (payload: VaultPayload, id?: string, file?: FileChange) => {
+    replace(await saveItem(getSupabaseBrowserClient(), vaultKey, userId, payload, id, file));
   };
 
   const remove = async (id: string) => {
@@ -67,8 +67,8 @@ export function VaultItems({ userId, vaultKey }: Props) {
     return (
       <VaultItemForm
         initial={editing === "new" ? undefined : editing.payload}
-        onSave={async (payload) => {
-          await save(payload, editing === "new" ? undefined : editing.id);
+        onSave={async (payload, file) => {
+          await save(payload, editing === "new" ? undefined : editing.id, file);
           setEditing(null);
         }}
         onCancel={() => setEditing(null)}
@@ -85,6 +85,7 @@ export function VaultItems({ userId, vaultKey }: Props) {
           key={item.id}
           item={item}
           onEdit={() => setEditing(item)}
+          openFile={() => openAttachment(getSupabaseBrowserClient(), vaultKey, userId, item.id)}
           onDelete={() => remove(item.id)}
           onDeleteField={(index) =>
             save({ ...item.payload, fields: item.payload.fields.filter((_, i) => i !== index) }, item.id)

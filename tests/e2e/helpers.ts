@@ -77,6 +77,11 @@ export const test = base.extend<Fixtures>({
     const ids: string[] = [];
     await provide((id) => ids.push(id));
     for (const id of ids) {
+      // Supabase will not delete a user who still owns files.
+      for (const bucket of ["user-files", "vault-files"]) {
+        const { data } = await admin.storage.from(bucket).list(id, { limit: 100 });
+        if (data?.length) await admin.storage.from(bucket).remove(data.map((object) => `${id}/${object.name}`));
+      }
       const { error } = await admin.auth.admin.deleteUser(id);
       if (error) throw new Error(`Could not delete test user ${id}: ${error.message}`);
     }
