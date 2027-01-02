@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { VaultItems } from "@/components/vault/VaultItems";
+import { VaultNewPassword } from "@/components/vault/VaultNewPassword";
 import { VaultSetup } from "@/components/vault/VaultSetup";
 import { VaultUnlock } from "@/components/vault/VaultUnlock";
+import { VaultWipe } from "@/components/vault/VaultWipe";
 import { useVaultAutoLock } from "@/components/vault/useVaultAutoLock";
 import type { Keyring } from "@/features/vault/crypto";
 import { loadKeyring } from "@/features/vault/keyring";
@@ -22,6 +24,7 @@ type Status =
 export function VaultShell({ userId }: { userId: string }) {
   const [status, setStatus] = useState<Status>({ name: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [panel, setPanel] = useState<"change" | "recover" | "wipe" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +47,7 @@ export function VaultShell({ userId }: { userId: string }) {
 
   // Dropping the only reference to the key is what locks the vault.
   const lock = useCallback(() => {
+    setPanel(null);
     setStatus((s) => (s.name === "unlocked" ? { name: "locked", keyring: s.keyring } : s));
   }, []);
   useVaultAutoLock(status.name === "unlocked", lock);
@@ -83,11 +87,27 @@ export function VaultShell({ userId }: { userId: string }) {
             }}
           />
         )}
-        {status.name === "locked" && (
+        {status.name === "locked" && panel === "recover" && (
+          <VaultNewPassword mode="recover" userId={userId} keyring={status.keyring} onCancel={() => setPanel(null)}
+            onDone={(keyring, key) => {
+              setPanel(null);
+              setStatus({ name: "unlocked", keyring, key });
+            }} />
+        )}
+        {status.name === "locked" && panel === "wipe" && (
+          <VaultWipe userId={userId} onCancel={() => setPanel(null)}
+            onWiped={() => {
+              setPanel(null);
+              setStatus({ name: "setup" });
+            }} />
+        )}
+        {status.name === "locked" && panel === null && (
           <VaultUnlock
             userId={userId}
             keyring={status.keyring}
             onUnlock={(key) => setStatus({ name: "unlocked", keyring: status.keyring, key })}
+            onRecover={() => setPanel("recover")}
+            onWipe={() => setPanel("wipe")}
           />
         )}
         {status.name === "unlocked" && (
@@ -95,7 +115,23 @@ export function VaultShell({ userId }: { userId: string }) {
             <p role="status" className="text-sm">Your vault is unlocked.</p>
             <p className="text-xs text-[#B7B2A6]">It locks after 10 minutes without activity.</p>
             <Button type="button" variant="secondary" size="sm" onClick={lock}>Lock now</Button>
-            <VaultItems userId={userId} vaultKey={status.key} />
+            {panel === "change" ? (
+              <VaultNewPassword mode="change" userId={userId} keyring={status.keyring} onCancel={() => setPanel(null)}
+                onDone={(keyring, key) => {
+                  setPanel(null);
+                  // Locking while the save was still running must keep the vault locked.
+                  setStatus((s) =>
+                    s.name === "unlocked" ? { name: "unlocked", keyring, key } : { name: "locked", keyring },
+                  );
+                }} />
+            ) : (
+              <>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setPanel("change")}>
+                  Change vault password
+                </Button>
+                <VaultItems userId={userId} vaultKey={status.key} />
+              </>
+            )}
           </div>
         )}
       </section>

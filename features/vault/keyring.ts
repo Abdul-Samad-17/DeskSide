@@ -17,3 +17,10 @@ export async function saveNewKeyring(client: SupabaseClient, keyring: Keyring): 
   if (error.code === "23505") return "exists";
   throw new Error("Could not save the vault.");
 }
+
+/** Replaces the wrapped keys, only if they are still the ones this page loaded. */
+export async function replaceKeyring(client: SupabaseClient, previous: Keyring, next: Keyring) {
+  const { data, error } = await client
+    .from("vault_keyrings").update(next).eq("pw_salt", previous.pw_salt).select("version");
+  if (error || !data?.length) throw new Error("Could not save the new vault password.");
+}

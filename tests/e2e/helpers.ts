@@ -48,7 +48,7 @@ async function prepare(context: BrowserContext) {
 }
 
 /** Answers a browser auth call locally, after letting the test do the real work through the admin API. */
-export async function interceptAuth(page: Page, endpoint: "signup" | "recover", work: () => Promise<void>) {
+export async function interceptAuth(page: Page, endpoint: "signup" | "recover" | "otp", work: () => Promise<void>) {
   const cors = {
     "access-control-allow-origin": "*",
     "access-control-allow-headers": "*",

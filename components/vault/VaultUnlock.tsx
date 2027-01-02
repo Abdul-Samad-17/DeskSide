@@ -7,9 +7,15 @@ import { inputClass } from "@/components/vault/styles";
 import { unlockVaultInWorker, WrongPasswordError } from "@/features/vault/client";
 import type { Keyring } from "@/features/vault/crypto";
 
-type Props = { userId: string; keyring: Keyring; onUnlock: (key: CryptoKey) => void };
+type Props = {
+  userId: string;
+  keyring: Keyring;
+  onUnlock: (key: CryptoKey) => void;
+  onRecover: () => void;
+  onWipe: () => void;
+};
 
-export function VaultUnlock({ userId, keyring, onUnlock }: Props) {
+export function VaultUnlock({ userId, keyring, onUnlock, onRecover, onWipe }: Props) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -45,9 +51,10 @@ export function VaultUnlock({ userId, keyring, onUnlock }: Props) {
       />
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       <Button type="submit" disabled={busy}>{busy ? "Unlocking…" : "Unlock"}</Button>
-      <p className="text-xs text-[#B7B2A6]">
-        Forgot it? Recovery with your recovery key is coming in a later step. Keep the key safe.
-      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" size="sm" onClick={onRecover} disabled={busy}>Use recovery key</Button>
+        <Button type="button" variant="secondary" size="sm" onClick={onWipe} disabled={busy}>Lost both?</Button>
+      </div>
     </form>
   );
 }

@@ -1,4 +1,4 @@
-import { admin, expect, signIn, test } from "./helpers";
+import { admin, expect, interceptAuth, signIn, test } from "./helpers";
 
 async function userId(email: string) {
   const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
@@ -148,4 +148,79 @@ test("attachments are stored encrypted and removed with their item", async ({ pa
   await page.getByRole("button", { name: "Confirm delete" }).click();
   await expect(page.getByText("Nothing in your vault yet.")).toBeVisible();
   expect(await stored()).toHaveLength(0);
+});
+
+test("password change, recovery and wipe", async ({ page, confirmedAccount }) => {
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(request.postData() ?? ""));
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const field = (name: string) => page.getByLabel(name, { exact: true });
+  const newKey = async (submit: string) => {
+    const key = (await page.locator("p.font-mono").innerText()).trim();
+    await field("Type the last 5 characters to confirm").fill(key.split("-").at(-1)!);
+    await button(submit).click();
+    // Only shown once the save has finished and the panel has closed.
+    await expect(button("Change vault password")).toBeVisible();
+    return key;
+  };
+  const setNew = async (label: string, proof: string, password: string) => {
+    await field(label).fill(proof);
+    await field("New vault password").fill(password);
+    await field("Repeat new password").fill(password);
+    await button("Continue").click();
+  };
+  const second = "second vault passphrase 43";
+  const third = "third vault passphrase 44";
+
+  await signIn(page, confirmedAccount);
+  await expect(page).toHaveURL(/\/desk$/);
+  await page.goto("/desk/vault");
+  await field("Vault password").fill(VAULT_PASSWORD);
+  await field("Confirm vault password").fill(VAULT_PASSWORD);
+  await button("Create vault").click();
+  const firstKey = await newKey("I saved it, finish setup");
+  await button("Add item").click();
+  await field("Title").fill("Survivor");
+  await button("Remove field 1").click();
+  await button("Save item").click();
+
+  await button("Change vault password").click();
+  await setNew("Current vault password", VAULT_PASSWORD, second);
+  const secondKey = await newKey("I saved it, change password");
+  await button("Lock now").click();
+  await field("Vault password").fill(VAULT_PASSWORD);
+  await button("Unlock").click();
+  await expect(page.getByText("That vault password is not correct")).toBeVisible();
+
+  await button("Use recovery key").click();
+  await setNew("Recovery key", firstKey, third); // the old key no longer works
+  await expect(page.getByText("That recovery key is not correct")).toBeVisible();
+  await setNew("Recovery key", secondKey, third);
+  const thirdKey = await newKey("I saved it, change password");
+  await expect(page.getByRole("heading", { name: "Survivor" })).toBeVisible();
+  const traffic = sent.join("\n");
+  for (const secret of [VAULT_PASSWORD, second, third, firstKey, secondKey, thirdKey]) {
+    expect(traffic.includes(secret)).toBe(false);
+  }
+
+  let code = "";
+  await interceptAuth(page, "otp", async () => {
+    const { data } = await admin.auth.admin.generateLink({ type: "magiclink", email: confirmedAccount.email });
+    code = data.properties!.email_otp;
+  });
+  await button("Lock now").click();
+  await button("Lost both?").click();
+  await page.waitForTimeout(500);
+  await button("Email me a code").click();
+  // The box appears only after the code has been generated.
+  await expect(field("Email code")).toBeVisible();
+  await field("Email code").fill(code);
+  await field("Type WIPE to confirm").fill("WIPE");
+  await button("Delete everything in my vault").click();
+  await expect(button("Create vault")).toBeVisible();
+  const owner = (await userId(confirmedAccount.email))!;
+  for (const table of ["vault_items", "vault_keyrings"]) {
+    const { data } = await admin.from(table).select("owner_id").eq("owner_id", owner);
+    expect(data).toHaveLength(0);
+  }
 });

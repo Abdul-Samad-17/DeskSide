@@ -26,3 +26,11 @@ export const createVaultInWorker = (userId: string, password: string) =>
 
 export const unlockVaultInWorker = (userId: string, password: string, keyring: Keyring) =>
   run<{ key: CryptoKey }>({ op: "unlock", userId, password, keyring });
+
+type Rewrapped = { keyring: Keyring; recoveryKey: string; key: CryptoKey };
+
+export const changeVaultPasswordInWorker = (userId: string, oldPassword: string, password: string, keyring: Keyring) =>
+  run<Rewrapped>({ op: "change", userId, oldPassword, password, keyring });
+
+export const recoverVaultInWorker = (userId: string, recoveryKey: string, password: string, keyring: Keyring) =>
+  run<Rewrapped>({ op: "recover", userId, recoveryKey, password, keyring });
