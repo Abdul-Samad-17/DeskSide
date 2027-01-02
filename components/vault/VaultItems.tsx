@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { VaultExport } from "@/components/vault/VaultExport";
 import { VaultItemCard } from "@/components/vault/VaultItemCard";
 import { VaultItemForm } from "@/components/vault/VaultItemForm";
 import { clearCopiedSecret } from "@/features/vault/clipboard";
@@ -80,6 +81,7 @@ export function VaultItems({ userId, vaultKey }: Props) {
     <div className="space-y-3">
       <Button type="button" onClick={() => setEditing("new")}>Add item</Button>
       {!items.length && !unreadable.length && <p className="text-sm text-[#B7B2A6]">Nothing in your vault yet.</p>}
+      {items.length > 0 && <VaultExport items={items} unreadable={unreadable.length} />}
       {items.map((item) => (
         <VaultItemCard
           key={item.id}

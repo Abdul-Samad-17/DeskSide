@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
+import { ProfileExport } from "@/components/account/ProfileExport";
 import { ProfileSettings } from "@/components/account/ProfileSettings";
 import { Button } from "@/components/ui/Button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -30,6 +31,7 @@ export function SettingsShell({ userId }: { userId: string }) {
         <h1 className="text-lg font-bold">Settings</h1>
         <section className={card}><ProfileSettings userId={userId} /></section>
         <section className={card}><ChangePasswordForm /></section>
+        <section className={card}><ProfileExport userId={userId} /></section>
         <section className={card}>
           <h2 className="font-semibold">Sessions</h2>
           <p className="text-sm">Ends your sign-in on every device, including this one.</p>
