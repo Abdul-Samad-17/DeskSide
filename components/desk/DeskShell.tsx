@@ -12,7 +12,7 @@ import { PersonalForm } from "@/components/forms/PersonalForm";
 import { ProfessionalForm } from "@/components/forms/ProfessionalForm";
 import { GamingForm } from "@/components/forms/GamingForm";
 import { SocialForm } from "@/components/forms/SocialForm";
-import { Globe2, LogOut, ShieldAlert } from "lucide-react";
+import { Globe2, LogOut, Settings, ShieldAlert } from "lucide-react";
 
 export function DeskShell() {
   const router = useRouter();
@@ -95,6 +95,17 @@ export function DeskShell() {
           >
             <ShieldAlert className="w-4 h-4 mr-1.5 text-[#F2B84B]" />
             Vault
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push("/desk/settings")}
+            aria-label="Settings"
+            title="Settings"
+            className="min-h-[44px] px-3"
+          >
+            <Settings className="w-4 h-4" aria-hidden="true" />
           </Button>
 
           <Button
