@@ -83,7 +83,8 @@ export const test = base.extend<Fixtures>({
         if (data?.length) await admin.storage.from(bucket).remove(data.map((object) => `${id}/${object.name}`));
       }
       const { error } = await admin.auth.admin.deleteUser(id);
-      if (error) throw new Error(`Could not delete test user ${id}: ${error.message}`);
+      // A test may already have deleted its own account.
+      if (error && error.status !== 404) throw new Error(`Could not delete test user ${id}: ${error.message}`);
     }
   },
   confirmedAccount: async ({ track }, provide) => {

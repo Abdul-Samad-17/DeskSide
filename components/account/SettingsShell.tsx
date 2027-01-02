@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
+import { DeleteAccount } from "@/components/account/DeleteAccount";
 import { ProfileExport } from "@/components/account/ProfileExport";
 import { ProfileSettings } from "@/components/account/ProfileSettings";
 import { Button } from "@/components/ui/Button";
@@ -40,6 +41,7 @@ export function SettingsShell({ userId }: { userId: string }) {
           </Button>
           {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         </section>
+        <section className={card}><DeleteAccount /></section>
         <Link href="/desk" className="inline-block text-sm font-semibold text-[#F2B84B] underline">
           Back to desk
         </Link>
